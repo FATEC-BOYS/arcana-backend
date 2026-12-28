@@ -2,6 +2,8 @@ from typing import Literal
 
 from pydantic import BaseModel, Field, model_validator
 
+from app.core.text import clean_text
+
 
 class CreateReading(BaseModel):
     kind: Literal["tarot", "astrology"] = "tarot"
@@ -12,7 +14,7 @@ class CreateReading(BaseModel):
 
     @model_validator(mode="after")
     def valid(self):
-        self.question = self.question.strip()
+        self.question = clean_text(self.question)
         if len(self.question) < 5:
             raise ValueError("Question must have at least 5 non-padding characters")
         if self.kind == "astrology" and not self.chart_id:
@@ -27,7 +29,7 @@ class MessageInput(BaseModel):
 
     @model_validator(mode="after")
     def trim_question(self):
-        self.question = self.question.strip()
+        self.question = clean_text(self.question)
         if len(self.question) < 5:
             raise ValueError("Question must have at least 5 non-padding characters")
         return self

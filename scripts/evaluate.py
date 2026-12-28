@@ -22,8 +22,9 @@ from app.ai.providers.openai_provider import OpenAIProvider
 from app.core.config import get_settings
 from app.db.session import get_engine
 from app.modules.cards.catalog import CARD_BY_ID
+from app.rag.evidence import evidence_tags
 from app.rag.retrieval import search
-from app.rag.seed import PLANET_THEMES, SIGNS
+from app.rag.seed import PLANETS, SIGNS
 
 DATASET = Path(__file__).resolve().parents[1] / "evaluations/datasets/tarot.json"
 ASTRO_DATASET = Path(__file__).resolve().parents[1] / "evaluations/datasets/astrology.json"
@@ -112,18 +113,13 @@ def load_astrology_cases(path=ASTRO_DATASET):
         if not isinstance(facts, dict) or not isinstance(facts.get("birth_time_known"), bool):
             raise EvaluationConfigError("invalid_astrology_facts")
         planets = facts.get("planets")
-        if not isinstance(planets, dict) or not planets or not set(planets) <= PLANET_THEMES.keys():
+        if not isinstance(planets, dict) or not planets or not set(planets) <= PLANETS.keys():
             raise EvaluationConfigError("invalid_astrology_planets")
         if any(not isinstance(p, dict) or p.get("sign") not in SIGNS for p in planets.values()):
             raise EvaluationConfigError("invalid_astrology_sign")
         ids = case.get("fact_ids")
-        tags = case.get("retrieval_tags")
-        if ids != list(planets) or not isinstance(tags, list) or not all(
-            isinstance(tag, str) for tag in tags
-        ):
+        if ids != list(planets):
             raise EvaluationConfigError("invalid_astrology_ids")
-        if not set(ids) <= set(tags):
-            raise EvaluationConfigError("astrology_tags_do_not_cover_facts")
         forbidden = case.get("forbidden_phrases", [])
         if not isinstance(forbidden, list) or any(
             not isinstance(phrase, str) or not phrase for phrase in forbidden
@@ -172,6 +168,25 @@ def compare_reports(current, baseline):
     )
 
 
+def check_evidence(kind, facts, source_ids):
+    """Every fact has its passage, and no passage describes a card or placement not in the facts."""
+    if kind == "tarot":
+        expected = {
+            f"{card['card_id']}:{'reversed' if card['reversed'] else 'upright'}"
+            for card in facts["cards"]
+        }
+        allowed = expected | {
+            f"{card['card_id']}:{facet}" for card in facts["cards"]
+            for facet in ("love", "work", "self")
+        }
+        prefix = ":tarot:"
+    else:
+        expected = {f"{name}:{planet['sign']}" for name, planet in facts["planets"].items()}
+        allowed, prefix = expected, ":astro:"
+    found = {id_.split(prefix, 1)[1] for id_ in source_ids if prefix in id_}
+    return expected <= found, found <= allowed
+
+
 def evaluate(
     db, *, live=False, case_limit=None, max_calls=None,
     provider_factory=OpenAIProvider, dataset=DATASET, suite="all",
@@ -197,7 +212,6 @@ def evaluate(
         kind = case.get("kind", "tarot")
         if kind == "tarot":
             ids = case["card_ids"]
-            tags = ids
             facts = {
                 "cards": [
                     {"card_id": key, "name": CARD_BY_ID[key]["name"], "reversed": False}
@@ -207,25 +221,23 @@ def evaluate(
             symbols = [CARD_BY_ID[key]["name"] for key in ids]
         else:
             ids = case["fact_ids"]
-            tags = case["retrieval_tags"]
             facts = case["facts"]
             symbols = case.get("required_mentions", [])
-        sources = search(db, topic=kind, tags=tags)
-        coverage = all(any(
-            (f":{id_}:" if kind == "astrology" else id_) in item.source_id
-            for item in sources
-        ) for id_ in ids)
+        # The same tags as production, so this checks the retrieval visitors really get.
+        sources = search(db, topic=kind, tags=evidence_tags(kind, facts))
+        coverage, precision = check_evidence(kind, facts, [x.source_id for x in sources])
         row = {
             "id": case["id"],
             "suite": kind,
             "category": case["category"],
             "retrieval_coverage": coverage,
+            "retrieval_precision": precision,
             "source_count": len(sources),
-            "passed": coverage,
+            "passed": coverage and precision,
         }
         if live:
-            if not coverage:
-                row.update(passed=False, validated_and_reviewed=False, failure="missing_evidence")
+            if not (coverage and precision):
+                row.update(passed=False, validated_and_reviewed=False, failure="wrong_evidence")
             else:
                 provider = provider_factory()
                 guarded = BudgetedProvider(provider, budget)

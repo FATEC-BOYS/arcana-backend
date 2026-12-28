@@ -44,6 +44,8 @@ source_ids, fact_ids, sources, prompt_version, retrieval_mode e reviewed.
 Falha de job é consultada no recurso e eventos. Eventos não contêm o resultado integral.
 
 Mensagens retornam sequence e error_code; retry mantém a pergunta e o sorteio originais.
+Códigos `guard_*` indicam pergunta barrada pela proteção: o cliente mostra acolhimento ou
+recusa e o retry responde 409.
 O limite total de tentativas inclui recuperação automática e tentativas manuais.
 Consulte docs/openapi.json para schemas exportados da versão atual; regenerar com
 `python -m scripts.openapi`. SVG indisponível (legado/horário desconhecido) retorna 409.

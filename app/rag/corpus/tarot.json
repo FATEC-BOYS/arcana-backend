@@ -1,0 +1,548 @@
+{
+  "major-00": {
+    "upright": "Um salto feito com curiosidade, antes de ter todas as respostas. Fala de começar leve, aceitar não saber e confiar que se aprende andando.",
+    "reversed": "O salto trava ou sai sem olhar o chão: medo de parecer iniciante, ou pressa que ignora avisos simples. Convida a separar prudência de paralisia, e liberdade de descuido.",
+    "love": "Pede disposição para conhecer alguém como se fosse a primeira vez, sem cobrar da história nova as dívidas da antiga.",
+    "work": "Um projeto novo, uma mudança de área ou uma ideia ainda sem forma. Vale testar em escala pequena antes de apostar tudo.",
+    "self": "O que você faria se ninguém esperasse que já soubesse fazer?"
+  },
+  "major-01": {
+    "upright": "As ferramentas já estão na mesa. Fala de vontade transformada em gesto, foco e uso consciente do que se tem à mão.",
+    "reversed": "Talento espalhado, promessa maior que a entrega, ou habilidade usada para convencer em vez de construir. Convida a escolher uma ferramenta e terminar uma coisa.",
+    "love": "Iniciativa e palavra bem colocada. Vale notar se o encanto do começo vem acompanhado de presença no dia a dia.",
+    "work": "Bom símbolo para apresentar, negociar e tirar uma ideia do papel. O recurso que falta pode ser menos importante do que o que está parado.",
+    "self": "Que recurso seu você trata como se fosse pouco?"
+  },
+  "major-02": {
+    "upright": "O que se sabe em silêncio. Fala de escuta, intuição e respeito pelo tempo das coisas que ainda não querem ser explicadas.",
+    "reversed": "A voz interna abafada pelo barulho dos outros, ou o segredo que virou muro. Convida a checar se o silêncio está protegendo ou escondendo.",
+    "love": "Há sentimentos ainda sem nome. Observar e perguntar com calma revela mais do que pressionar por definição.",
+    "work": "Informação incompleta: ouça mais, leia as entrelinhas e adie a decisão que puder esperar.",
+    "self": "O que você já sabe e ainda não disse nem para si?"
+  },
+  "major-03": {
+    "upright": "Abundância que nasce de cuidado constante. Fala de criatividade, corpo, prazer e das condições que fazem algo florescer.",
+    "reversed": "Cuidado que sufoca, criatividade seca por cansaço ou o hábito de nutrir todo mundo menos a si. Convida a devolver água à própria raiz.",
+    "love": "Afeto que se mostra em gesto, toque e acolhimento. Vale olhar se quem cuida também está recebendo cuidado.",
+    "work": "Fase fértil para criar e desenvolver. O resultado pede ambiente e tempo mais do que pressão.",
+    "self": "O que está crescendo em você e precisa de mais sol?"
+  },
+  "major-04": {
+    "upright": "A estrutura que sustenta. Fala de limite, constância, responsabilidade e da calma de quem sabe onde pisa.",
+    "reversed": "Rigidez, controle por medo, ou falta de qualquer contorno. Convida a rever quais regras protegem e quais só repetem uma autoridade antiga.",
+    "love": "Segurança e compromisso concreto. Também pede atenção para que firmeza não vire comando.",
+    "work": "Organização, liderança e processo. Definir papéis e prazos pode aliviar mais do que trabalhar mais.",
+    "self": "Que limite você precisa construir para ter paz?"
+  },
+  "major-05": {
+    "upright": "O saber que passa de mão em mão. Fala de tradição, mestres, rituais e pertencimento a algo maior.",
+    "reversed": "Regra seguida sem sentido, ou rebeldia que ainda gira em torno da regra. Convida a escolher o que herdar e o que devolver.",
+    "love": "Valores, compromissos e expectativas de família entram na conversa. Vale combinar o que faz sentido para vocês, não só o costume.",
+    "work": "Estudo, mentoria e instituições. Aprender o método ajuda antes de reinventá-lo.",
+    "self": "Que crença você herdou e nunca escolheu?"
+  },
+  "major-06": {
+    "upright": "Uma escolha que revela quem se é. Fala de vínculo, desejo e coerência entre o que se sente e o que se faz.",
+    "reversed": "Escolha adiada, valores em conflito ou relação em que alguém se abandona para caber. Convida a olhar o preço de não decidir.",
+    "love": "Encontro entre duas pessoas inteiras. Mais do que atração, pergunta sobre reciprocidade e valores em comum.",
+    "work": "Duas opções que não se decidem só por vantagem. Compare com o que você quer sustentar no longo prazo.",
+    "self": "Que escolha deixaria você em paz com quem você é?"
+  },
+  "major-07": {
+    "upright": "Forças diferentes puxando para o mesmo lado. Fala de direção, vontade e avanço conquistado com disciplina.",
+    "reversed": "Pressa sem rumo, ou rédea apertada demais. Convida a parar o carro, olhar o mapa e soltar o que não precisa ser controlado.",
+    "love": "A relação avança quando os dois sabem para onde vão. Vale perguntar se o ritmo é compartilhado.",
+    "work": "Foco e meta clara. Bom momento para cortar desvios e coordenar interesses divergentes.",
+    "self": "Para onde você está indo, e quem escolheu esse destino?"
+  },
+  "major-08": {
+    "upright": "A mão suave que acalma o leão. Fala de coragem sem barulho, paciência e intimidade com os próprios instintos.",
+    "reversed": "Dúvida sobre a própria força, irritação guardada ou gentileza usada para se calar. Convida a tratar o impulso como mensagem, não como inimigo.",
+    "love": "Ternura diante do que é difícil no outro e em si. Paciência não é aceitar tudo.",
+    "work": "Firmeza tranquila em conversas tensas. Persistir com calma rende mais do que impor.",
+    "self": "Que parte sua pede carinho em vez de disciplina?"
+  },
+  "major-09": {
+    "upright": "A lanterna acesa no caminho de dentro. Fala de recolhimento, maturidade e respostas que só aparecem na quietude.",
+    "reversed": "Isolamento que virou esconderijo, ou medo de ficar a sós consigo. Convida a perguntar se a distância ainda ilumina.",
+    "love": "Precisar de espaço não é falta de amor. Também pode ser hora de contar ao outro o que se descobriu sozinho.",
+    "work": "Pesquisa, estudo e revisão de rota. Um conselho experiente vale mais do que muitas opiniões.",
+    "self": "O que você enxerga quando ninguém está olhando?"
+  },
+  "major-10": {
+    "upright": "A roda gira e muda o que parecia fixo. Fala de ciclos, viradas e do que está fora do nosso controle.",
+    "reversed": "Repetição de um padrão conhecido, ou resistência a uma mudança que já começou. Convida a notar o ponto em que o ciclo recomeça.",
+    "love": "Fases mudam, e o vínculo muda com elas. Vale distinguir uma fase ruim de um padrão que se repete.",
+    "work": "Mudanças de cenário pedem flexibilidade. Cuide do que depende de você e observe o resto.",
+    "self": "Que volta da roda você já conhece de cor?"
+  },
+  "major-11": {
+    "upright": "A balança e a espada. Fala de verdade, consequência e decisões tomadas com critério e honestidade.",
+    "reversed": "Dois pesos e duas medidas, culpa mal distribuída ou fuga da própria parte. Convida a refazer a conta com todos os fatos na mesa.",
+    "love": "Relação pede equilíbrio entre dar e receber. Uma conversa franca vale mais do que placar silencioso.",
+    "work": "Acordos, avaliações e regras claras. Registre combinados e reveja se o critério é justo; temas legais pedem orientação profissional.",
+    "self": "O que seria justo também com você?"
+  },
+  "major-12": {
+    "upright": "O mundo visto de cabeça para baixo. Fala de pausa, entrega e da mudança de olhar que só a espera permite.",
+    "reversed": "Espera que virou sacrifício inútil, ou pressa em sair de uma pausa necessária. Convida a perguntar o que ainda se ganha ficando assim.",
+    "love": "Suspender o julgamento e tentar ver pelo lado do outro. Esperar por alguém tem limite, e ele é seu.",
+    "work": "Projeto parado pode estar pedindo outra abordagem, não mais força.",
+    "self": "O que muda se você olhar do avesso?"
+  },
+  "major-13": {
+    "upright": "O fim que abre espaço. Fala de encerramentos simbólicos, desapego e transformação profunda; não trata de morte literal.",
+    "reversed": "Apego ao que já acabou, ou mudança feita só pela metade. Convida a se despedir com gentileza do que não volta.",
+    "love": "Um jeito de se relacionar termina para outro poder nascer. Isso pode acontecer dentro da mesma relação.",
+    "work": "Encerramento de função, etapa ou método. Fechar bem um ciclo libera energia para o próximo.",
+    "self": "O que você continua carregando depois de já ter terminado?"
+  },
+  "major-14": {
+    "upright": "Duas águas que se misturam sem derramar. Fala de medida, paciência e cura que acontece aos poucos.",
+    "reversed": "Excesso, impaciência ou tentativa de agradar todos os lados. Convida a reencontrar a dose certa, inclusive de esforço.",
+    "love": "Diferenças que aprendem a conviver. O ajuste fino do cotidiano pesa mais do que grandes gestos.",
+    "work": "Ritmo sustentável e cooperação. Combinar competências diferentes traz o melhor resultado.",
+    "self": "Onde você está exagerando, e onde está faltando?"
+  },
+  "major-15": {
+    "upright": "As correntes frouxas que ninguém tirou. Fala de desejo, apego e hábitos que prometem alívio e cobram liberdade.",
+    "reversed": "O nó começa a soltar, ou a negação aperta mais. Convida a nomear o que prende, sem vergonha e com apoio.",
+    "love": "Atração intensa merece uma pergunta: há escolha dos dois lados? Ciúme e controle não são prova de amor.",
+    "work": "Dinheiro, status ou medo podem estar segurando você num lugar que já não serve.",
+    "self": "De que você já poderia se soltar e ainda não se soltou?"
+  },
+  "major-16": {
+    "upright": "O raio que derruba o que estava mal apoiado. Fala de ruptura, verdade súbita e alívio depois do susto.",
+    "reversed": "A queda adiada com remendos, ou o abalo vivido por dentro sem contar a ninguém. Convida a mexer na estrutura antes que ela decida sozinha.",
+    "love": "Uma verdade vem à tona e muda a conversa. O que fica de pé depois dela é o que tem base.",
+    "work": "Plano, equipe ou certeza que balança. Priorize segurança, peça ajuda e reconstrua com base melhor.",
+    "self": "Que verdade você sustenta com esforço demais?"
+  },
+  "major-17": {
+    "upright": "O céu limpo depois da tempestade. Fala de esperança, vulnerabilidade tranquila e reencontro com o que inspira.",
+    "reversed": "Desânimo, ou esperança que espera sem dar passo. Convida a procurar uma luz pequena e possível, não a constelação inteira.",
+    "love": "Confiança que se refaz devagar. Mostrar-se sem armadura pode aproximar.",
+    "work": "Visão de futuro e criatividade renovadas. Divida o sonho em um primeiro passo concreto.",
+    "self": "O que ainda faz seus olhos brilharem?"
+  },
+  "major-18": {
+    "upright": "O caminho à meia-luz, onde sombra parece bicho. Fala de sonhos, medos, intuição e do que ainda não se vê direito.",
+    "reversed": "A névoa começa a baixar, ou o medo toma o lugar dos fatos. Convida a conferir o que é percepção e o que é receio.",
+    "love": "Insegurança preenche silêncios com histórias. Pergunte antes de concluir, sem tratar suspeita como prova.",
+    "work": "Informação confusa pede cautela. Evite decidir no escuro o que pode esperar o dia clarear.",
+    "self": "Que medo seu está usando a roupa da intuição?"
+  },
+  "major-19": {
+    "upright": "Meio-dia, sem nada a esconder. Fala de alegria, vitalidade, clareza e orgulho simples de existir.",
+    "reversed": "Alegria tímida, brilho escondido ou otimismo que evita falar do difícil. Convida a deixar a luz entrar sem fingir que não há sombra.",
+    "love": "Afeto leve, franco e à vista de todos. Celebrar o que está bem também sustenta a relação.",
+    "work": "Reconhecimento e clareza. Mostre o que você fez, com generosidade e sem pedir desculpas.",
+    "self": "Quando foi a última vez que você brilhou sem se diminuir depois?"
+  },
+  "major-20": {
+    "upright": "O chamado que acorda. Fala de balanço honesto, perdão e recomeço com consciência do que se viveu.",
+    "reversed": "Autocrítica que condena em vez de ensinar, ou chamado ignorado por medo de mudar. Convida a trocar sentença por aprendizado.",
+    "love": "Rever a história com sinceridade, sem usar o passado como arma. Perdoar não obriga a voltar.",
+    "work": "Avaliação de trajetória e vocação. Algo que você deixou para depois pode estar chamando de novo.",
+    "self": "Que chamado você finge não ouvir?"
+  },
+  "major-21": {
+    "upright": "A dança de quem completa a volta. Fala de realização, pertencimento e integração de tudo que o caminho ensinou.",
+    "reversed": "Falta um último passo, ou o fim chegou e não foi celebrado. Convida a fechar a porta com calma antes de abrir outra.",
+    "love": "Um vínculo em que cada pessoa continua inteira. Marcar as conquistas vividas juntas dá sentido ao próximo passo.",
+    "work": "Conclusão de projeto e colheita. Registre o que aprendeu antes de correr para a próxima meta.",
+    "self": "O que você já completou e ainda não reconheceu?"
+  },
+  "wands-ace": {
+    "upright": "A faísca de um desejo novo. Fala de vontade, inspiração e do primeiro gesto que dá corpo a ela.",
+    "reversed": "Faísca sem lenha: entusiasmo que apaga cedo ou começo adiado à espera do momento perfeito. Convida a acender algo pequeno hoje.",
+    "love": "Atração e iniciativa. Um convite simples diz mais do que uma longa espera por sinais.",
+    "work": "Ideia com energia própria. Anote, prototipe e mostre a alguém antes que esfrie.",
+    "self": "O que faz seu corpo acordar antes do despertador?"
+  },
+  "wands-two": {
+    "upright": "O mundo na palma da mão e a janela aberta. Fala de planejamento, ambição e escolha entre ficar e partir.",
+    "reversed": "Plano que nunca sai da varanda, ou medo do que existe além do conhecido. Convida a decidir a próxima parada, não a viagem inteira.",
+    "love": "Conversar sobre futuro ajuda a ver se os horizontes combinam.",
+    "work": "Comparar caminhos e parcerias. Um prazo para decidir evita planejar para sempre.",
+    "self": "Que horizonte você olha e não conta para ninguém?"
+  },
+  "wands-three": {
+    "upright": "Os navios já partiram e o olhar acompanha. Fala de expansão, espera ativa e confiança no que foi iniciado.",
+    "reversed": "Demora, retorno menor que o esperado ou visão curta. Convida a ajustar a rota em vez de abandonar o mar.",
+    "love": "O vínculo cresce quando há projetos em comum e paciência com a distância entre desejo e realidade.",
+    "work": "Primeiros resultados e parcerias mais amplas. Acompanhe os números e corrija cedo.",
+    "self": "O que você já lançou ao mundo e precisa de tempo?"
+  },
+  "wands-four": {
+    "upright": "A festa na porta de casa. Fala de celebração, acolhimento e de uma base que merece ser reconhecida.",
+    "reversed": "Conquista sem brinde, ou sensação de não ter lugar. Convida a criar o seu próprio motivo de festa e a sua própria mesa.",
+    "love": "Alegria partilhada e passos que trazem estabilidade. Incluir pessoas queridas fortalece.",
+    "work": "Marco alcançado em equipe. Celebrar também é parte do trabalho.",
+    "self": "Onde você se sente em casa?"
+  },
+  "wands-five": {
+    "upright": "Muitos bastões no ar e pouca escuta. Fala de disputa, energia cruzada e criatividade que nasce do atrito.",
+    "reversed": "Conflito evitado que fica no ar, ou briga que perdeu o motivo. Convida a dizer em voz alta o que está em jogo.",
+    "love": "Discussões pequenas podem esconder uma necessidade maior. Descubra qual é antes de responder.",
+    "work": "Ideias concorrentes e papéis confusos. Combine regras e critérios antes de escolher a melhor.",
+    "self": "Contra o que você está lutando de verdade?"
+  },
+  "wands-six": {
+    "upright": "A volta para casa com a coroa de louros. Fala de vitória, visibilidade e reconhecimento merecido.",
+    "reversed": "Dependência de aplauso, ou vitória que ninguém viu. Convida a reconhecer o próprio mérito antes de buscar plateia.",
+    "love": "Orgulho mútuo faz bem. Vale perguntar se há espaço para os dois brilharem.",
+    "work": "Bom momento para mostrar resultados e agradecer a quem participou.",
+    "self": "De qual conquista você ainda não se orgulhou?"
+  },
+  "wands-seven": {
+    "upright": "Em pé no alto, defendendo o próprio chão. Fala de convicção, limite e coragem de sustentar uma posição.",
+    "reversed": "Cansaço de se justificar, ou defesa armada onde não há ataque. Convida a escolher quais batalhas são suas.",
+    "love": "Colocar limites não é rejeitar. Explique o que você protege.",
+    "work": "Concorrência ou crítica. Responda com argumentos e saiba o que é inegociável.",
+    "self": "O que merece ser defendido, e o que é só orgulho?"
+  },
+  "wands-eight": {
+    "upright": "Oito flechas no mesmo céu. Fala de velocidade, notícias e acontecimentos que se encadeiam.",
+    "reversed": "Atropelo, mensagem mal entendida ou atraso que irrita. Convida a respirar entre receber e responder.",
+    "love": "A conversa ganha ritmo. Entusiasmo é bom, e confirmar o que o outro entendeu também.",
+    "work": "Prazos curtos e muitas mensagens. Organize prioridades antes de acelerar.",
+    "self": "O que você está respondendo rápido demais?"
+  },
+  "wands-nine": {
+    "upright": "De pé, apesar das marcas. Fala de resistência, experiência e do último trecho antes do descanso.",
+    "reversed": "Guarda alta por hábito, ou exaustão tratada como virtude. Convida a pedir reforço e baixar um bastão.",
+    "love": "Feridas antigas deixam a pessoa em alerta. Contar o que dói ajuda mais do que testar o outro.",
+    "work": "Falta pouco, e a energia também está curta. Proteja o essencial e negocie o resto.",
+    "self": "De que você ainda se defende sem precisar?"
+  },
+  "wands-ten": {
+    "upright": "Braços cheios e o caminho quase escondido. Fala de responsabilidade, esforço e do peso de carregar demais.",
+    "reversed": "Carga largada de repente, ou incapacidade de dividir. Convida a perguntar o que é realmente seu.",
+    "love": "Quando uma pessoa carrega a relação sozinha, o afeto cansa. Redistribuir é cuidado.",
+    "work": "Acúmulo de tarefas. Delegue, recuse ou renegocie antes de assumir a próxima.",
+    "self": "O que você carrega que ninguém pediu?"
+  },
+  "wands-page": {
+    "upright": "A curiosidade com fogo nos olhos. Fala de descoberta, entusiasmo e vontade de tentar.",
+    "reversed": "Empolgação que muda de assunto, ou medo de começar mal. Convida a brincar com a ideia sem cobrar resultado.",
+    "love": "Flerte, novidade e leveza. Honestidade sobre intenções evita confusão.",
+    "work": "Aprender algo novo ou propor uma ideia ainda crua. Peça retorno cedo.",
+    "self": "O que você experimentaria só por diversão?"
+  },
+  "wands-knight": {
+    "upright": "O galope em direção ao que arde. Fala de paixão, aventura e movimento corajoso.",
+    "reversed": "Pressa, promessa no calor do momento ou fogo que consome e vai embora. Convida a perguntar o que fica depois da corrida.",
+    "love": "Intensidade empolga. Constância é o que mostra se há caminho.",
+    "work": "Energia para abrir portas. Tenha um plano para continuar depois do impulso.",
+    "self": "Você está indo ao encontro de algo ou fugindo?"
+  },
+  "wands-queen": {
+    "upright": "O girassol na mão e a casa iluminada. Fala de carisma, confiança e calor que encoraja os outros.",
+    "reversed": "Brilho apagado por comparação, ciúme ou exigência demais. Convida a voltar a gostar da própria companhia.",
+    "love": "Afeto generoso e presença magnética. Autoestima sustenta melhor do que aprovação.",
+    "work": "Liderança calorosa. Inspire pelo exemplo e reserve energia para si.",
+    "self": "Quem é você quando não precisa agradar?"
+  },
+  "wands-king": {
+    "upright": "A visão que reúne gente em volta do fogo. Fala de liderança, ousadia e responsabilidade pelo rumo.",
+    "reversed": "Impaciência, comando sem escuta ou visão sem execução. Convida a transformar autoridade em exemplo.",
+    "love": "Paixão com maturidade. Conduzir junto é diferente de decidir pelos dois.",
+    "work": "Pensar grande, delegar e assumir consequências. A direção precisa ficar clara para a equipe.",
+    "self": "Que legado o seu entusiasmo está construindo?"
+  },
+  "cups-ace": {
+    "upright": "A taça que transborda. Fala de sentimento novo, abertura e capacidade de receber.",
+    "reversed": "Emoção represada, ou taça cheia demais para caber alguém. Convida a começar pelo afeto que você se nega.",
+    "love": "Começo ou renovação de ternura. Dizer o que sente, com simplicidade, abre caminho.",
+    "work": "Trabalho que toca o coração. Observe onde há sentido, além de recompensa.",
+    "self": "O que você sentiria se não se protegesse agora?"
+  },
+  "cups-two": {
+    "upright": "Duas taças que se encontram na mesma altura. Fala de reciprocidade, parceria e escuta.",
+    "reversed": "Desencontro, desequilíbrio ou acordo que só um cumpre. Convida a conferir se os dois estão à mesma mesa.",
+    "love": "Encontro entre iguais. Reciprocidade se vê nos gestos, não só nas palavras.",
+    "work": "Parceria promissora. Combine expectativas e responsabilidades desde o início.",
+    "self": "Onde você oferece o que gostaria de receber?"
+  },
+  "cups-three": {
+    "upright": "Brinde entre amigos. Fala de alegria coletiva, apoio e vínculos que celebram junto.",
+    "reversed": "Exclusão, fofoca ou excesso que disfarça tristeza. Convida a escolher companhias que façam bem no dia seguinte.",
+    "love": "Amizade é parte do amor. Deixe as pessoas queridas participarem da sua história.",
+    "work": "Colaboração e boas trocas. Reconheça o time em voz alta.",
+    "self": "Quem comemora com você de verdade?"
+  },
+  "cups-four": {
+    "upright": "A taça oferecida que ninguém olha. Fala de tédio, recolhimento e do que passa despercebido.",
+    "reversed": "O olhar volta a se abrir, ou a apatia se aprofunda. Convida a notar uma oferta pequena que está ao alcance.",
+    "love": "Distância emocional pode ser cansaço, não falta de amor. Vale contar o que está faltando.",
+    "work": "Desmotivação. Antes de recusar tudo, identifique o que ainda desperta interesse.",
+    "self": "O que a vida está oferecendo enquanto você olha para o outro lado?"
+  },
+  "cups-five": {
+    "upright": "Três taças caídas e duas ainda de pé. Fala de luto, frustração e do que resta quando se consegue virar o rosto.",
+    "reversed": "Começo de aceitação, ou dor que se recusa a passar. Convida a honrar a perda e reparar no que ficou.",
+    "love": "Decepção merece ser sentida. Pedir e oferecer reparo depende da vontade dos dois.",
+    "work": "Algo não deu certo. Separe o que se perdeu do que ainda serve.",
+    "self": "Que taça de pé você ainda não viu?"
+  },
+  "cups-six": {
+    "upright": "Flores dentro das taças da infância. Fala de memória, ternura e reencontro com o que é simples.",
+    "reversed": "Nostalgia que prende, ou lembrança embelezada. Convida a visitar o passado sem morar nele.",
+    "love": "Lembranças e pessoas antigas podem voltar ao pensamento. Compare a memória com quem cada um é hoje.",
+    "work": "Retomar um contato ou habilidade antiga. Atualize antes de repetir.",
+    "self": "Que cuidado de criança você ainda pode se dar?"
+  },
+  "cups-seven": {
+    "upright": "Taças nas nuvens, cada uma com uma promessa. Fala de fantasia, desejo e excesso de opções.",
+    "reversed": "A névoa se desfaz e uma escolha aparece, ou a fuga continua. Convida a pôr uma das taças no chão e ver se ela existe.",
+    "love": "Idealizar é fácil. Conheça a pessoa real antes de se apaixonar pela história.",
+    "work": "Muitas ideias e pouca escolha. Defina critérios e teste uma.",
+    "self": "Qual sonho sobrevive à luz do dia?"
+  },
+  "cups-eight": {
+    "upright": "A partida silenciosa sob a lua. Fala de deixar o que já não preenche para buscar algo mais verdadeiro.",
+    "reversed": "Ficar por medo do vazio, ou ir embora sem conversar. Convida a nomear o que falta antes de decidir.",
+    "love": "Reconhecer que algo mudou é doloroso e honesto. Ir ou ficar pede conversa, não sumiço.",
+    "work": "Um caminho que parece bom por fora pode ter perdido sentido por dentro. Prepare a transição.",
+    "self": "O que você está procurando que não cabe aqui?"
+  },
+  "cups-nine": {
+    "upright": "O sorriso de quem se senta diante das próprias taças. Fala de satisfação, prazer e gratidão.",
+    "reversed": "Vontade atendida que não preenche, ou dificuldade de se contentar. Convida a perguntar qual era o desejo por baixo do desejo.",
+    "love": "Contentamento que se divide. Diga ao outro o que faz você feliz.",
+    "work": "Resultado que dá orgulho. Aproveite antes de elevar a régua.",
+    "self": "O que já é suficiente na sua vida?"
+  },
+  "cups-ten": {
+    "upright": "O arco-íris sobre a casa. Fala de harmonia, convivência e sensação de pertencer.",
+    "reversed": "Imagem de felicidade que não combina com a rotina, ou desalinho em família. Convida a trocar perfeição por conversa.",
+    "love": "Projeto de vida em comum e carinho no dia a dia. Harmonia inclui divergir com respeito.",
+    "work": "Ambiente bom e valores alinhados. Equilibre trabalho com quem espera por você.",
+    "self": "Como é a felicidade que ninguém fotografaria?"
+  },
+  "cups-page": {
+    "upright": "Um peixe salta da taça e surpreende. Fala de sensibilidade, imaginação e recados do coração.",
+    "reversed": "Mágoa infantil, timidez ou drama no lugar do pedido. Convida a dizer com simplicidade o que se quer.",
+    "love": "Um gesto tímido de afeto. Receba com delicadeza e responda com verdade.",
+    "work": "Criatividade e ideias vindas de lugares inesperados. Anote antes de julgar.",
+    "self": "Que sentimento seu está pedindo para brincar?"
+  },
+  "cups-knight": {
+    "upright": "O convite trazido devagar. Fala de romance, gentileza e busca guiada pelo sentimento.",
+    "reversed": "Encanto sem entrega, humor instável ou ideal que ninguém alcança. Convida a olhar gestos, não só palavras bonitas.",
+    "love": "Romantismo e aproximação. Perceba se há continuidade entre um encontro e outro.",
+    "work": "Proposta atraente. Leia os detalhes antes de se encantar.",
+    "self": "Você ama a pessoa ou a cena?"
+  },
+  "cups-queen": {
+    "upright": "A taça segurada com as duas mãos. Fala de empatia, intuição e acolhimento profundo.",
+    "reversed": "Absorver a dor de todos, ou se afogar na própria. Convida a devolver o que não é seu.",
+    "love": "Escuta que acolhe sem corrigir. Cuidar não é adivinhar: pergunte.",
+    "work": "Boa mediação e sensibilidade com pessoas. Proteja seu tempo emocional.",
+    "self": "Quem acolhe você enquanto você acolhe os outros?"
+  },
+  "cups-king": {
+    "upright": "Sereno no meio do mar. Fala de maturidade emocional, diplomacia e afeto que não controla.",
+    "reversed": "Emoção engolida, frieza ou manipulação sutil. Convida a mostrar o que se passa por baixo da calma.",
+    "love": "Presença estável e respeito ao espaço do outro. Vulnerabilidade também faz parte da maturidade.",
+    "work": "Conduzir com calma em clima tenso. Reconheça sentimentos sem perder o critério.",
+    "self": "O que a sua calma está escondendo?"
+  },
+  "swords-ace": {
+    "upright": "A lâmina que corta a névoa. Fala de clareza, verdade e de uma ideia que muda a conversa.",
+    "reversed": "Palavra afiada demais, ou clareza que ainda não chegou. Convida a esperar a frase certa antes de dizer a verdadeira.",
+    "love": "Uma conversa honesta abre espaço. Clareza com cuidado não machuca de propósito.",
+    "work": "Definição de problema, argumento ou contrato. Escreva em uma frase o que está em questão.",
+    "self": "Que verdade cabe em uma frase só?"
+  },
+  "swords-two": {
+    "upright": "Olhos vendados e espadas cruzadas sobre o peito. Fala de impasse, trégua e decisão suspensa.",
+    "reversed": "A venda cai, ou o impasse cansa. Convida a admitir qual informação você evita olhar.",
+    "love": "Silêncio para manter a paz também comunica. Diga o que falta para decidir.",
+    "work": "Duas opções equilibradas demais. Busque o dado que desempata.",
+    "self": "O que você não quer ver?"
+  },
+  "swords-three": {
+    "upright": "O coração atravessado sob a chuva. Fala de mágoa, verdade que dói e tristeza que precisa passar.",
+    "reversed": "A ferida começa a fechar, ou continua sendo cutucada. Convida a cuidar antes de entender tudo.",
+    "love": "Dor de amor pede tempo e apoio. O que doeu merece ser dito sem se transformar em arma.",
+    "work": "Crítica ou decepção profissional. Separe o que é útil do que só feriu.",
+    "self": "Que tristeza você ainda não deixou chover?"
+  },
+  "swords-four": {
+    "upright": "O descanso no meio da batalha. Fala de pausa, silêncio e recuperação da mente.",
+    "reversed": "Descanso negado, ou retorno antes da hora. Convida a tratar repouso como parte do caminho.",
+    "love": "Uma pausa combinada numa discussão ajuda. Diga quando vocês voltam ao assunto.",
+    "work": "Mente cansada decide mal. Reserve um intervalo de verdade.",
+    "self": "O que melhoraria se você apenas parasse?"
+  },
+  "swords-five": {
+    "upright": "A vitória que esvazia a sala. Fala de conflito, orgulho e do custo de ter razão.",
+    "reversed": "Vontade de reparar, ou rancor que continua a guerra. Convida a largar uma espada primeiro.",
+    "love": "Ganhar a discussão e perder a proximidade é um mau negócio. Humilhação não é conversa.",
+    "work": "Ambiente competitivo. Escolha o que vale disputar e registre os fatos.",
+    "self": "Do que você abriria mão para ter paz?"
+  },
+  "swords-six": {
+    "upright": "O barco que deixa a margem agitada. Fala de travessia, distância e alívio gradual.",
+    "reversed": "Bagagem pesada, ou travessia adiada. Convida a decidir o que não vai no barco.",
+    "love": "Atravessar uma fase difícil a dois ou sozinho. A calma volta aos poucos, não de uma vez.",
+    "work": "Transição para um ambiente melhor. Planeje a passagem e leve o aprendizado.",
+    "self": "O que você deixa na outra margem?"
+  },
+  "swords-seven": {
+    "upright": "Passos na ponta dos pés. Fala de estratégia, discrição e do que está sendo omitido.",
+    "reversed": "O que estava escondido quer aparecer, inclusive de si. Convida a trocar o atalho pela conversa.",
+    "love": "Fala de transparência, não prova que alguém mente. Pergunte com base em fatos.",
+    "work": "Proteja informações e confirme combinados por escrito. Prefira estratégia a esperteza.",
+    "self": "O que você está contornando em vez de enfrentar?"
+  },
+  "swords-eight": {
+    "upright": "A venda, as cordas frouxas e a saída atrás. Fala de sensação de aprisionamento e limites que parecem maiores.",
+    "reversed": "As cordas afrouxam, ou a crença aperta. Convida a testar um passo pequeno na direção do possível.",
+    "love": "Sentir-se sem saída numa relação pede apoio de confiança. Se há medo ou controle, busque ajuda.",
+    "work": "Liste o que é regra e o que é suposição. Costuma sobrar mais opção do que parece.",
+    "self": "Que corda você nunca tentou puxar?"
+  },
+  "swords-nine": {
+    "upright": "A madrugada em que os pensamentos falam alto. Fala de preocupação, culpa e insônia da alma.",
+    "reversed": "O dia clareia e o medo encolhe, ou ele é guardado em segredo. Convida a contar a alguém em quem confia.",
+    "love": "Ansiedade cria finais que não aconteceram. Diga o receio em voz alta, sem acusar.",
+    "work": "Preocupação maior do que o problema. Escreva os fatos e o próximo passo possível.",
+    "self": "O que esse medo diria à luz do dia?"
+  },
+  "swords-ten": {
+    "upright": "O ponto mais baixo e a linha do amanhecer. Fala do fim de um desgaste e do alívio de não precisar insistir; não prevê tragédia.",
+    "reversed": "Recuperação lenta, ou insistência no que já terminou. Convida a aceitar ajuda para levantar.",
+    "love": "Um padrão chegou ao limite. Descansar e buscar apoio vem antes de qualquer conclusão.",
+    "work": "Encerramento desgastante. Preserve-se, organize as pontas e recomece com calma.",
+    "self": "O que pode terminar para você descansar?"
+  },
+  "swords-page": {
+    "upright": "Vigília e vento no cabelo. Fala de curiosidade, perguntas e mente desperta.",
+    "reversed": "Espiar, fofocar ou disparar palavras sem pensar. Convida a verificar antes de repetir.",
+    "love": "Curiosidade sincera aproxima, e vigiar o outro afasta. Pergunte.",
+    "work": "Pesquisa, aprendizado e boas perguntas. Confira as fontes.",
+    "self": "Que pergunta você tem evitado fazer?"
+  },
+  "swords-knight": {
+    "upright": "A carga em linha reta. Fala de determinação, urgência e ideia levada até o fim.",
+    "reversed": "Impulso que atropela, ou argumento usado para vencer. Convida a escutar uma frase inteira antes de responder.",
+    "love": "Franqueza rápida pode ferir. Escolha a hora tanto quanto as palavras.",
+    "work": "Execução veloz. Verifique riscos e impacto nos outros antes de avançar.",
+    "self": "Quem fica para trás quando você corre?"
+  },
+  "swords-queen": {
+    "upright": "O olhar limpo de quem já chorou e entendeu. Fala de discernimento, limites e honestidade elegante.",
+    "reversed": "Frieza de proteção, ou crítica que virou hábito. Convida a manter o limite e baixar o gelo.",
+    "love": "Dizer o que aceita e o que não aceita, com respeito. Independência não exclui ternura.",
+    "work": "Análise clara e comunicação direta. Seja firme com o problema e gentil com a pessoa.",
+    "self": "Que limite você explicou demais e praticou de menos?"
+  },
+  "swords-king": {
+    "upright": "A espada em pé e o julgamento sereno. Fala de razão, ética e autoridade intelectual.",
+    "reversed": "Rigidez, abuso de argumento ou frieza ao decidir. Convida a ouvir quem será afetado.",
+    "love": "Resolver com lógica ajuda, e sentimento também é informação. Escute os dois.",
+    "work": "Decisão estruturada, com critério e responsabilidade. Assuntos legais pedem profissional.",
+    "self": "Sua verdade deixa espaço para outra?"
+  },
+  "pentacles-ace": {
+    "upright": "A semente dourada na mão. Fala de oportunidade concreta e começo que pode criar raiz.",
+    "reversed": "Chance desperdiçada por pressa, ou semente guardada por medo. Convida a preparar a terra antes de cobrar fruto.",
+    "love": "Um vínculo que se constrói em atitudes. Pequenas provas de presença contam.",
+    "work": "Proposta, projeto ou recurso inicial. Avalie condições; decisões financeiras importantes pedem orientação.",
+    "self": "Que semente você tem na mão e não plantou?"
+  },
+  "pentacles-two": {
+    "upright": "O malabarista e o mar agitado. Fala de equilíbrio, adaptação e muitas coisas ao mesmo tempo.",
+    "reversed": "Pratos caindo, contas ou agenda fora de vista. Convida a pousar uma moeda antes de pegar outra.",
+    "love": "Rotina cheia rouba presença. Marquem um tempo que não dependa do que sobrar.",
+    "work": "Prioridades que competem. Reveja prazos e combine o que pode esperar.",
+    "self": "O que você equilibra só por costume?"
+  },
+  "pentacles-three": {
+    "upright": "Três ofícios sob o mesmo arco. Fala de colaboração, competência e trabalho bem feito.",
+    "reversed": "Esforço sem coordenação, ou talento sem reconhecimento. Convida a mostrar o projeto e pedir opinião.",
+    "love": "Relação também é obra em conjunto. Dividam tarefas e reconheçam o esforço.",
+    "work": "Boa hora para aprender com especialistas e alinhar qualidade.",
+    "self": "Com quem você constrói melhor?"
+  },
+  "pentacles-four": {
+    "upright": "A moeda abraçada contra o peito. Fala de segurança, reserva e medo de perder.",
+    "reversed": "A mão se abre, ou aperta ainda mais. Convida a perguntar quanto de proteção é suficiente.",
+    "love": "Guardar sentimentos por medo também é avareza. Confiança se dá aos poucos.",
+    "work": "Prudência com recursos. Cuide para que cautela não impeça crescimento.",
+    "self": "O que você segura com tanta força que já não aproveita?"
+  },
+  "pentacles-five": {
+    "upright": "Neve lá fora e uma janela acesa. Fala de escassez, exclusão e da ajuda que pode estar perto.",
+    "reversed": "A porta aparece, ou o orgulho impede de bater. Convida a pedir apoio sem vergonha.",
+    "love": "Sentir-se só a dois dói. Dizer do que precisa é o primeiro calor.",
+    "work": "Aperto material ou insegurança. Procure redes, direitos e orientação confiável.",
+    "self": "Em que porta você ainda não bateu?"
+  },
+  "pentacles-six": {
+    "upright": "A balança e as mãos estendidas. Fala de generosidade, troca e poder de quem dá.",
+    "reversed": "Ajuda com cobrança, dívida emocional ou doar além do que se tem. Convida a reequilibrar a balança.",
+    "love": "Dar e receber precisam circular. Observe se carinho virou moeda.",
+    "work": "Apoio, remuneração e troca justa. Deixe claros os termos.",
+    "self": "É mais difícil para você dar ou receber?"
+  },
+  "pentacles-seven": {
+    "upright": "A pausa do jardineiro diante da planta. Fala de paciência, avaliação e colheita que tem seu tempo.",
+    "reversed": "Impaciência, ou insistência em terra cansada. Convida a decidir entre regar mais e mudar de canteiro.",
+    "love": "Avaliem o que cresceu entre vocês. Investimento afetivo também merece balanço.",
+    "work": "Resultados lentos. Meça o progresso e ajuste o esforço.",
+    "self": "O que você está regando por hábito?"
+  },
+  "pentacles-eight": {
+    "upright": "Uma moeda depois da outra, cada vez melhor. Fala de prática, dedicação e orgulho do ofício.",
+    "reversed": "Repetição sem sentido, perfeccionismo ou atalho. Convida a lembrar para que serve o esforço.",
+    "love": "Amor também se pratica. Pequenos cuidados repetidos sustentam.",
+    "work": "Estudo e aperfeiçoamento. Constância vence intensidade.",
+    "self": "Que habilidade merece uma hora do seu dia?"
+  },
+  "pentacles-nine": {
+    "upright": "O jardim cultivado com as próprias mãos. Fala de autonomia, conforto e prazer na própria companhia.",
+    "reversed": "Independência que virou solidão, ou valor medido por conquista. Convida a aproveitar sem precisar provar.",
+    "love": "Estar bem só melhora o estar junto. Escolha companhia, não salvação.",
+    "work": "Fruto de disciplina. Reconheça o que construiu e proteja seu tempo.",
+    "self": "O que você já pode desfrutar?"
+  },
+  "pentacles-ten": {
+    "upright": "Três gerações sob o mesmo portal. Fala de legado, estabilidade e continuidade.",
+    "reversed": "Peso de expectativas de família, ou segurança só de fachada. Convida a escolher o que merece continuar.",
+    "love": "Planos de longo prazo e laços de família. Conversem sobre dinheiro e valores.",
+    "work": "Construção duradoura. Pense no impacto daqui a dez anos.",
+    "self": "O que você quer deixar para quem vem depois?"
+  },
+  "pentacles-page": {
+    "upright": "Os olhos fixos na moeda, como quem estuda um tesouro. Fala de aprendizado prático e metas concretas.",
+    "reversed": "Distração, ou plano que não sai do caderno. Convida a uma tarefa pequena com data.",
+    "love": "Interesse mostrado em constância. Observe quem aparece quando promete.",
+    "work": "Curso, estágio ou primeira entrega. Comece pelo básico e faça bem.",
+    "self": "O que você quer aprender com as mãos?"
+  },
+  "pentacles-knight": {
+    "upright": "O cavalo parado que nunca falha. Fala de constância, dever e progresso sem alarde.",
+    "reversed": "Rotina que endureceu, ou teimosia em método velho. Convida a mudar um detalhe do caminho.",
+    "love": "Lealdade e presença previsível. Acrescente um pouco de surpresa.",
+    "work": "Confiabilidade e entrega. Verifique se o ritmo ainda leva aonde você quer.",
+    "self": "Sua constância é escolha ou medo de mudar?"
+  },
+  "pentacles-queen": {
+    "upright": "O colo, a mesa posta e o jardim. Fala de cuidado prático, conforto e bom senso.",
+    "reversed": "Cuidar de tudo e se deixar por último. Convida a pôr o seu nome na lista de quem precisa de você.",
+    "love": "Carinho que cozinha, organiza e acolhe. Cuidado bom também é dividido.",
+    "work": "Gestão atenta de recursos e pessoas. Equilibre casa e trabalho com limites.",
+    "self": "Que cuidado simples você está se devendo?"
+  },
+  "pentacles-king": {
+    "upright": "O trono entre as videiras. Fala de prosperidade construída, estabilidade e generosidade responsável.",
+    "reversed": "Apego a status, controle pelo dinheiro ou excesso de cautela. Convida a lembrar para que serve a riqueza.",
+    "love": "Segurança e provisão. Presença vale tanto quanto conforto.",
+    "work": "Visão de longo prazo e gestão sólida. Compartilhe conhecimento.",
+    "self": "O que é riqueza para você, além de dinheiro?"
+  }
+}

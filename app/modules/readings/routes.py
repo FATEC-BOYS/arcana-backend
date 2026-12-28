@@ -6,6 +6,7 @@ from fastapi.responses import StreamingResponse
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.ai.guard import is_blocked
 from app.api.schemas import ReadingOut
 from app.core.config import get_settings
 from app.core.security import digest, require_user
@@ -56,6 +57,8 @@ def retry(reading_id: str, user: User = Depends(require_user), db: Session = Dep
     row = owned_reading(db, reading_id, user.id, lock=True)
     if row.status != "failed":
         raise HTTPException(409, "Only failed readings may be retried")
+    if is_blocked(row.error_code):
+        raise HTTPException(409, "This question cannot be interpreted; ask a different one")
     jobs = list(db.scalars(select(Job).where(Job.reading_id == row.id, Job.message_id.is_(None))))
     if sum(j.attempts for j in jobs) >= get_settings().max_job_attempts:
         raise HTTPException(429, "Retry limit reached")

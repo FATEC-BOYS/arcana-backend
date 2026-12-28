@@ -91,7 +91,7 @@ pelo proprietário. SSE não promete replay além da retenção; GET é a fonte 
 ## Telemetria de agentes e avaliação (migração 0005)
 
 Cada execução de geração guarda, em generation_runs.trace (JSON), apenas etapas
-`retrieval`, `interpret`, `review`, `reject`, status, duração e decisão booleana
+`guard_question`, `retrieval`, `interpret`, `review`, `reject`, `guard_answer`, status, duração e decisão booleana
 do revisor. A sequência identifica correções sem armazenar o feedback. Não persistimos
 perguntas, prompts, texto das fontes, respostas ou IDs pessoais no trace. Execuções
 anteriores recebem o objeto vazio. A coluna pertence a generation_runs e é excluída

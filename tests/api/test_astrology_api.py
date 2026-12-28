@@ -1,5 +1,7 @@
+from app.ai.guard import GuardDecision
 from app.ai.schemas.state import Interpretation, Review
 from app.jobs.worker import process_one
+from tests.support import FakeProvider
 
 
 def test_natal_chart_and_interpretation(client, auth):
@@ -30,14 +32,12 @@ def test_natal_chart_and_interpretation(client, auth):
     assert created.status_code == 202, created.text
     assert created.json()["chart_id"] == chart["id"]
 
-    class Provider:
-        model = "test"
-        input_tokens = output_tokens = calls = 0
-
+    class Provider(FakeProvider):
         def structured(self, *, system, payload, schema):
             import json
 
-            self.calls += 1
+            if schema == GuardDecision:
+                return super().structured(system=system, payload=payload, schema=schema)
             d = json.loads(payload)
             assert "birth_date" not in d["facts"]
             assert "utc" not in d["facts"]

@@ -1,5 +1,6 @@
 import json
 
+from app.ai.guard import GuardDecision
 from app.ai.schemas.state import Interpretation, Review
 
 
@@ -10,8 +11,13 @@ class FakeProvider:
     def __init__(self):
         self.calls = self.input_tokens = self.output_tokens = self.embedding_tokens = 0
 
+    def moderate(self, text):
+        return set()
+
     def structured(self, *, system, payload, schema):
         self.calls += 1
+        if schema == GuardDecision:
+            return GuardDecision(category="ok")
         data = json.loads(payload)
         if schema == Review:
             return Review(approved=True, feedback="")

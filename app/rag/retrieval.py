@@ -1,9 +1,10 @@
 from dataclasses import dataclass
 
-from sqlalchemy import cast, select
+from sqlalchemy import case, cast, select
 from sqlalchemy.dialects.postgresql import JSONB, array
 from sqlalchemy.orm import Session, joinedload
 
+from app.core.config import get_settings
 from app.db.models import Chunk, KnowledgeDocument
 
 
@@ -23,6 +24,20 @@ class RetrievalBatch:
     mode: str
 
 
+def take_turns(rows: list[Chunk], tags: list[str], limit: int) -> list[Chunk]:
+    """One passage per tag at a time, so a long document cannot crowd out the other facts."""
+    queues = [[row for row in rows if tag in row.tags] for tag in tags]
+    chosen: dict[str, Chunk] = {}
+    while any(queues) and len(chosen) < limit:
+        for queue in queues:
+            while queue and queue[0].id in chosen:
+                queue.pop(0)
+            if queue and len(chosen) < limit:
+                row = queue.pop(0)
+                chosen[row.id] = row
+    return list(chosen.values())
+
+
 def retrieve(
     db: Session,
     *,
@@ -30,38 +45,29 @@ def retrieve(
     tags: list[str],
     vector: list[float] | None = None,
     embedding_model: str | None = None,
-    limit: int = 12,
+    limit: int | None = None,
 ) -> RetrievalBatch:
-    base = (
+    """Only passages about the facts of the reading; embeddings decide which come first."""
+    postgres = db.bind.dialect.name == "postgresql"
+    query = (
         select(Chunk)
         .join(KnowledgeDocument)
         .options(joinedload(Chunk.document))
         .where(KnowledgeDocument.topic == topic, KnowledgeDocument.active.is_(True))
     )
-    metadata = base
-    if db.bind.dialect.name == "postgresql" and tags:
-        metadata = metadata.where(cast(Chunk.tags, JSONB).has_any(array(tags)))
-    rows = list(db.scalars(metadata.limit(1000)))
-    exact = sorted(
-        (x for x in rows if set(x.tags) & set(tags)),
-        key=lambda x: (-len(set(x.tags) & set(tags)), x.id),
-    )
-    selected = exact[:limit]
-    mode = "metadata"
-    if vector is not None and embedding_model and db.bind.dialect.name == "postgresql":
-        semantic = list(
-            db.scalars(
-                base.where(Chunk.embedding.is_not(None), Chunk.embedding_model == embedding_model)
-                .order_by(Chunk.embedding.cosine_distance(vector))
-                .limit(limit)
-            )
+    if postgres:
+        query = query.where(cast(Chunk.tags, JSONB).has_any(array(tags)))
+    order = [KnowledgeDocument.created_at, KnowledgeDocument.id, Chunk.chunk_index]
+    semantic = postgres and vector is not None and embedding_model is not None
+    if semantic:
+        distance = case(
+            (Chunk.embedding_model == embedding_model, Chunk.embedding.cosine_distance(vector))
         )
-        if semantic:
-            # Reserve context for exact card/planet evidence, then add semantic discoveries.
-            selected = exact[: min(8, limit)]
-            selected_ids = {x.id for x in selected}
-            selected += [x for x in semantic if x.id not in selected_ids][: limit - len(selected)]
-            mode = "hybrid"
+        order.insert(0, distance.asc().nulls_last())
+    rows = [row for row in db.scalars(query.order_by(*order)) if set(row.tags) & set(tags)]
+    selected = take_turns(rows, tags, limit or get_settings().retrieval_limit)
+    ranked = semantic and any(row.embedding_model == embedding_model for row in rows)
+    mode = "hybrid" if ranked else "metadata"
     evidence = [
         Evidence(
             x.id,

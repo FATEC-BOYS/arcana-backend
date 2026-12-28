@@ -7,7 +7,9 @@ Only fixed stage labels and numeric counters from the provider are persisted.
 from contextlib import contextmanager
 from time import perf_counter
 
-STAGES = frozenset({"retrieval", "interpret", "review", "reject"})
+STAGES = frozenset(
+    {"guard_question", "retrieval", "interpret", "review", "reject", "guard_answer"}
+)
 METRICS = ("calls", "input_tokens", "output_tokens", "embedding_tokens")
 
 

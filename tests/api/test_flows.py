@@ -5,25 +5,7 @@ from app.ai.schemas.state import Interpretation, Review
 from app.db.models import AuthSession, Chunk, Event, Job, Mail, Reading, User
 from app.db.session import get_engine
 from app.jobs.worker import process_one
-
-
-class FakeProvider:
-    model = "test-double"
-    input_tokens = output_tokens = calls = 0
-
-    def structured(self, *, system, payload, schema):
-        import json
-
-        self.calls += 1
-        data = json.loads(payload)
-        if schema == Review:
-            return Review(approved=True, feedback="")
-        return Interpretation(
-            summary="Uma leitura simbólica sustentada pelo acervo de teste.",
-            reflections=["O que faz sentido para você?"],
-            source_ids=[data["sources"][0]["source_id"]],
-            fact_ids=[data["fact_ids"][0]],
-        )
+from tests.support import FakeProvider
 
 
 def create(client, auth, key="request-key-1", **extra):
@@ -160,7 +142,8 @@ def test_reviewer_correction_is_bounded(client, auth):
     reading = create(client, auth).json()
     provider = Reject()
     process_one(lambda: provider)
-    assert provider.calls == 4  # Initial interpretation/review + one correction/review.
+    # Question check + initial interpretation/review + one correction/review.
+    assert provider.calls == 5
     result = client.get("/api/v1/readings/" + reading["id"], headers=auth).json()
     assert result["error_code"] == "review_rejected"
 

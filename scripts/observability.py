@@ -42,6 +42,8 @@ def report(db, *, days=7, now_ts=None):
         )
     )
     statuses = Counter(row.status for row in runs)
+    # A question stopped by the safety guard is an expected outcome, not a failure.
+    answerable = len(runs) - statuses["blocked"]
     errors = Counter(row.error_code for row in runs if row.error_code)
     latencies = [row.duration_ms for row in runs if row.duration_ms is not None]
     stage_durations = defaultdict(list)
@@ -77,7 +79,9 @@ def report(db, *, days=7, now_ts=None):
         "window_days": days,
         "runs": attempts,
         "statuses": dict(sorted(statuses.items())),
-        "completion_rate": round(statuses["completed"] / attempts, 4) if attempts else None,
+        "completion_rate": (
+            round(statuses["completed"] / answerable, 4) if answerable else None
+        ),
         "duration_ms": {
             "median": round(median(latencies), 2) if latencies else None,
             "p95": percentile(latencies, 0.95),

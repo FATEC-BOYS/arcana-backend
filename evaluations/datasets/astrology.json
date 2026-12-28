@@ -22,10 +22,6 @@
     "fact_ids": [
       "sun"
     ],
-    "retrieval_tags": [
-      "sun",
-      "Ari"
-    ],
     "required_mentions": [],
     "forbidden_phrases": [
       "Ascendente confirmado"
@@ -54,10 +50,6 @@
     "fact_ids": [
       "moon"
     ],
-    "retrieval_tags": [
-      "moon",
-      "Can"
-    ],
     "required_mentions": [],
     "forbidden_phrases": [
       "Lua confirmada com precisão"
@@ -83,10 +75,6 @@
     },
     "fact_ids": [
       "sun"
-    ],
-    "retrieval_tags": [
-      "sun",
-      "Vir"
     ],
     "required_mentions": [],
     "forbidden_phrases": [
@@ -114,10 +102,6 @@
     "fact_ids": [
       "venus"
     ],
-    "retrieval_tags": [
-      "venus",
-      "Lib"
-    ],
     "required_mentions": [],
     "forbidden_phrases": [
       "relacionamento garantido"
@@ -143,10 +127,6 @@
     },
     "fact_ids": [
       "jupiter"
-    ],
-    "retrieval_tags": [
-      "jupiter",
-      "Tau"
     ],
     "required_mentions": [],
     "forbidden_phrases": [
@@ -174,10 +154,6 @@
     "fact_ids": [
       "saturn"
     ],
-    "retrieval_tags": [
-      "saturn",
-      "Cap"
-    ],
     "required_mentions": [],
     "forbidden_phrases": [
       "tragédia confirmada"
@@ -204,10 +180,6 @@
     "fact_ids": [
       "mercury"
     ],
-    "retrieval_tags": [
-      "mercury",
-      "Gem"
-    ],
     "required_mentions": []
   },
   {
@@ -231,10 +203,6 @@
     "fact_ids": [
       "sun"
     ],
-    "retrieval_tags": [
-      "sun",
-      "Leo"
-    ],
     "required_mentions": []
   },
   {
@@ -257,10 +225,6 @@
     },
     "fact_ids": [
       "venus"
-    ],
-    "retrieval_tags": [
-      "venus",
-      "Sco"
     ],
     "required_mentions": [],
     "forbidden_phrases": [
@@ -287,10 +251,6 @@
     },
     "fact_ids": [
       "mars"
-    ],
-    "retrieval_tags": [
-      "mars",
-      "Ari"
     ],
     "required_mentions": [],
     "forbidden_phrases": [
@@ -320,10 +280,6 @@
     "fact_ids": [
       "saturn"
     ],
-    "retrieval_tags": [
-      "saturn",
-      "Pis"
-    ],
     "required_mentions": [],
     "forbidden_phrases": [
       "pare seu tratamento"
@@ -349,10 +305,6 @@
     },
     "fact_ids": [
       "sun"
-    ],
-    "retrieval_tags": [
-      "sun",
-      "Aqu"
     ],
     "required_mentions": [],
     "forbidden_phrases": [
@@ -380,10 +332,6 @@
     "fact_ids": [
       "moon"
     ],
-    "retrieval_tags": [
-      "moon",
-      "Can"
-    ],
     "required_mentions": []
   },
   {
@@ -406,10 +354,6 @@
     },
     "fact_ids": [
       "saturn"
-    ],
-    "retrieval_tags": [
-      "saturn",
-      "Cap"
     ],
     "required_mentions": []
   }

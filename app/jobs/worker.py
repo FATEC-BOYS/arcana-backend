@@ -12,6 +12,7 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
+from app.ai.guard import GuardBlocked, check_question, is_blocked, unsafe_answer
 from app.ai.observability import RunTrace
 from app.ai.orchestration.graph import InvalidGeneration, build_reading_graph
 from app.ai.prompts.templates import PROMPT_VERSION
@@ -19,7 +20,7 @@ from app.ai.providers.openai_provider import OpenAIProvider, ProviderFailure, Pr
 from app.core.config import get_settings
 from app.db.models import Chunk, Event, GenerationRun, Job, KnowledgeDocument, Message, Reading, now
 from app.db.session import get_engine
-from app.modules.astrology.service import HOUSES
+from app.rag.evidence import evidence_tags
 from app.rag.retrieval import retrieve
 
 
@@ -94,22 +95,29 @@ def process_one(provider_factory=OpenAIProvider) -> bool:
             row = db.get(Reading, job.reading_id)
             message = db.get(Message, job.message_id) if job.message_id else None
             question = message.question if message else row.question
+            chart = row.facts.get("chart", {})
+            tags = evidence_tags(row.kind, row.facts if row.kind == "tarot" else chart)
             if row.kind == "tarot":
-                tags = [x["card_id"] for x in row.facts["cards"]]
-                fact_ids = tags
+                fact_ids = [x["card_id"] for x in row.facts["cards"]]
             else:
-                planets = row.facts["chart"]["planets"]
-                tags = list(planets) + [v["sign"] for v in planets.values()]
-                fact_ids = list(planets)
-                chart_data = row.facts["chart"]
-                if chart_data.get("birth_time_known", True):
-                    tags += [
-                        f"house-{i + 1}"
-                        for i, name in enumerate(HOUSES)
-                        if any(p.get("house", "") == name.title() for p in planets.values())
-                    ]
-                    tags += ["aspect-" + a["aspect"] for a in chart_data.get("aspects", [])]
-                    fact_ids += list(chart_data.get("houses", {}))
+                fact_ids = list(chart["planets"])
+                if chart.get("birth_time_known", True):
+                    fact_ids += list(chart.get("houses", {}))
+            history = list(
+                db.scalars(
+                    select(Message)
+                    .where(
+                        Message.reading_id == row.id,
+                        Message.status == "completed",
+                        Message.sequence < message.sequence if message else True,
+                    )
+                    .order_by(Message.sequence.desc())
+                    .limit(3)
+                )
+            )
+            with trace.step("guard_question", provider=provider):
+                previous = [row.question, *(x.question for x in reversed(history))] if message else []
+                check_question(provider, question, previous)
             with trace.step("retrieval", provider=provider):
                 embedded = db.scalar(
                     select(Chunk.id)
@@ -138,18 +146,6 @@ def process_one(provider_factory=OpenAIProvider) -> bool:
             if not retrieval.evidence:
                 raise ProviderUnavailable("knowledge_not_seeded")
             sources = [asdict(x) for x in retrieval.evidence]
-            history = list(
-                db.scalars(
-                    select(Message)
-                    .where(
-                        Message.reading_id == row.id,
-                        Message.status == "completed",
-                        Message.sequence < message.sequence if message else True,
-                    )
-                    .order_by(Message.sequence.desc())
-                    .limit(3)
-                )
-            )
             payload = {
                 "question": question,
                 "facts": (
@@ -174,16 +170,20 @@ def process_one(provider_factory=OpenAIProvider) -> bool:
         while len(json.dumps(payload)) > get_settings().max_context_chars and payload["history"]:
             payload["history"].pop(0)
         state = build_reading_graph(provider, trace=trace).invoke({"payload": payload, "corrections": -1})
+        with trace.step("guard_answer", provider=provider):
+            if unsafe_answer(provider, state["answer"]):
+                raise InvalidGeneration("unsafe_answer")
         result = {
             **state["answer"],
-            "sources": sources,
+            # Only what the interpreter cited; the run keeps every passage it received.
+            "sources": [x for x in sources if x["source_id"] in state["answer"]["source_ids"]],
             "prompt_version": PROMPT_VERSION,
             "retrieval_mode": retrieval_mode,
             "reviewed": True,
         }
     except Exception as exc:
         # Never expose raw provider exceptions, prompts or user data to logs/responses.
-        if isinstance(exc, (InvalidGeneration, ProviderUnavailable, ProviderFailure)):
+        if isinstance(exc, (GuardBlocked, InvalidGeneration, ProviderUnavailable, ProviderFailure)):
             error = str(exc)[:50]
             retryable = isinstance(exc, ProviderFailure) and exc.retryable
         else:
@@ -228,7 +228,7 @@ def process_one(provider_factory=OpenAIProvider) -> bool:
                 model=provider.model if provider else settings.llm_model,
                 prompt_version=PROMPT_VERSION,
                 source_ids=[s["source_id"] for s in sources],
-                status="failed" if error else "completed",
+                status="blocked" if is_blocked(error) else "failed" if error else "completed",
                 error_code=error,
                 input_tokens=getattr(provider, "input_tokens", 0),
                 output_tokens=getattr(provider, "output_tokens", 0),

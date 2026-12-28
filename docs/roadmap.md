@@ -8,7 +8,9 @@
 - [x] Jobs duráveis, SSE, conversa contextual e diário
 - [x] Infraestrutura Docker e testes locais com doubles de IA
 - [ ] Validar chamadas reais com chave do provedor (não fornecida)
-- [ ] Curadoria aprofundada do acervo; conteúdo atual é introdutório
+- [x] Acervo autoral com posição normal/invertida, amor, trabalho e reflexão para as 78 cartas
+- [x] Proteção de perguntas e respostas (moderação, classificador e casos sintéticos)
+- [ ] Revisão humana do acervo autoral
 - [x] Avaliação estrutural com 57 casos sintéticos de tarot/astrologia, testes de revisão e rejeição
 - [x] Juiz LLM opcional, baseline por checksum, teto de chamadas pagas e gates de SLO
 - [x] Observabilidade de tokens por agente, latência, status, SLOs e agregados sem conteúdo privado
