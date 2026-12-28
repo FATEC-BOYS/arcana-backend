@@ -7,6 +7,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.api.schemas import TokenOut
+from app.core.captcha import verify_captcha
 from app.core.config import get_settings
 from app.core.security import (
     DUMMY_HASH,
@@ -22,7 +23,11 @@ from app.db.session import get_session
 router = APIRouter(dependencies=[Depends(auth_rate_limit)])
 
 
-class Login(BaseModel):
+class CaptchaBody(BaseModel):
+    captcha_token: str | None = Field(default=None, max_length=2048)
+
+
+class Login(CaptchaBody):
     email: EmailStr
     password: str = Field(min_length=10, max_length=128)
 
@@ -35,7 +40,7 @@ class Refresh(BaseModel):
     refresh_token: str = Field(min_length=20, max_length=256)
 
 
-class Forgot(BaseModel):
+class Forgot(CaptchaBody):
     email: EmailStr
 
 
@@ -53,6 +58,7 @@ class UserOut(BaseModel):
 
 @router.post("/register", status_code=201, response_model=TokenOut)
 def register(body: Register, db: Session = Depends(get_session)):
+    verify_captcha(body.captcha_token, "register")
     user = User(
         email=str(body.email).lower(),
         name=body.name.strip() or "Arcana",
@@ -69,6 +75,7 @@ def register(body: Register, db: Session = Depends(get_session)):
 
 @router.post("/login", response_model=TokenOut)
 def login(body: Login, db: Session = Depends(get_session)):
+    verify_captcha(body.captcha_token, "login")
     user = db.scalar(select(User).where(User.email == str(body.email).lower()))
     if not passwords.verify(body.password, user.password_hash if user else DUMMY_HASH) or not user:
         raise HTTPException(401, "Invalid credentials")
@@ -100,6 +107,7 @@ def logout(user: User = Depends(require_user), db: Session = Depends(get_session
 
 @router.post("/forgot-password", status_code=202)
 def forgot(body: Forgot, db: Session = Depends(get_session)):
+    verify_captcha(body.captcha_token, "forgot")
     settings = get_settings()
     if not settings.smtp_host or not settings.smtp_from:
         raise HTTPException(503, "Password recovery email is not configured")

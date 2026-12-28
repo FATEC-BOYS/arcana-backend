@@ -29,6 +29,9 @@ class Settings(BaseSettings):
     # Generate a random value for production. Used only to pseudonymize rate-limit keys.
     rate_limit_secret: SecretStr = SecretStr("local-development-only")
     public_frontend_url: str = "http://localhost:4200"
+    captcha_enabled: bool = False
+    turnstile_secret_key: SecretStr | None = None
+    turnstile_hostnames: list[str] = []
     smtp_host: str | None = None
     smtp_port: int = 587
     smtp_username: str | None = None
@@ -39,6 +42,13 @@ class Settings(BaseSettings):
     def production_settings(self):
         if self.environment == "production" and len(self.rate_limit_secret.get_secret_value()) < 32:
             raise ValueError("Production requires RATE_LIMIT_SECRET with at least 32 characters")
+        if self.captcha_enabled and (
+            not self.turnstile_secret_key
+            or not self.turnstile_secret_key.get_secret_value().strip()
+            or not self.turnstile_hostnames
+            or any(not hostname.strip() or "*" in hostname for hostname in self.turnstile_hostnames)
+        ):
+            raise ValueError("CAPTCHA requires a secret and explicit allowed hostnames")
         if "*" in self.cors_origins:
             raise ValueError("Use explicit frontend origins, not wildcard CORS")
         return self
