@@ -24,7 +24,7 @@ attrs==26.1.0
     #   requests-cache
 cattrs==26.2.1
     # via requests-cache
-certifi==2026.7.22
+certifi==2026.10.18
     # via
     #   httpcore
     #   httpx
@@ -45,7 +45,7 @@ distro==1.9.0
     # via
     #   langsmith
     #   openai
-dnspython==2.9.0
+dnspython==2.9.2
     # via email-validator
 email-validator==2.3.0
     # via arcana-backend (pyproject.toml)
@@ -125,7 +125,7 @@ numpy==2.5.4
     #   skyfield
 openai==2.54.0
     # via arcana-backend (pyproject.toml)
-opentelemetry-api==1.45.1
+opentelemetry-api==1.45.2
     # via fastapi
 orjson==3.13.0
     # via
