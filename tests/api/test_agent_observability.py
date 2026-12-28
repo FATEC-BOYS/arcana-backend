@@ -17,7 +17,7 @@ def test_trace_persisted_and_report_is_aggregated(client, auth):
         run = db.scalar(select(GenerationRun).where(GenerationRun.reading_id == reading["id"]))
         assert run.status == "completed"
         assert [step["stage"] for step in run.trace["steps"]] == [
-            "retrieval", "interpret", "review"
+            "guard_question", "retrieval", "interpret", "review", "guard_answer"
         ]
         assert run.trace["review_rejections"] == 0
         metrics = report(db, days=7)

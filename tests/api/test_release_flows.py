@@ -4,6 +4,7 @@ import xml.etree.ElementTree as ET
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.ai.guard import GuardDecision
 from app.ai.providers.openai_provider import ProviderFailure
 from app.core.config import get_settings
 from app.db.models import GenerationRun, Job
@@ -141,6 +142,8 @@ def test_unknown_time_omits_unreliable_chart_elements(client, auth):
 
     class Capture(FakeProvider):
         def structured(self, **kwargs):
+            if kwargs["schema"] == GuardDecision:
+                return super().structured(**kwargs)
             payload = json.loads(kwargs["payload"])
             assert payload["facts"]["birth_time_known"] is False
             assert payload["facts"]["houses"] == {}

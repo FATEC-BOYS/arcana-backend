@@ -12,7 +12,7 @@ def test_postgres_semantic_retrieval(client):
         pytest.skip("PostgreSQL vector distance required")
     vector = [1.0] + [0.0] * 1535
     with Session(get_engine()) as db:
-        chunk = db.scalar(select(Chunk).where(Chunk.id == "seed-v2:tarot:major-00"))
+        chunk = db.scalar(select(Chunk).where(Chunk.id == "seed-v3:tarot:major-00:work"))
         chunk.embedding = vector
         chunk.embedding_model = "text-embedding-3-small"
         db.commit()
@@ -23,4 +23,5 @@ def test_postgres_semantic_retrieval(client):
             vector=vector,
             embedding_model="text-embedding-3-small",
         )
-        assert evidence[0].source_id == "seed-v2:tarot:major-00"
+        # "love" comes first in the corpus; the closest passage to the question must win.
+        assert evidence[0].source_id == "seed-v3:tarot:major-00:work"

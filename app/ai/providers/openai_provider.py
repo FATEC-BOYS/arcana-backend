@@ -34,6 +34,7 @@ class OpenAIProvider:
             api_key=settings.openai_api_key.get_secret_value(), timeout=30, max_retries=0
         )
         self.model, self.embedding_model = settings.llm_model, settings.embedding_model
+        self.moderation_model = settings.moderation_model
         self.input_tokens = self.output_tokens = self.embedding_tokens = self.calls = 0
 
     def structured(self, *, system: str, payload: str, schema):
@@ -61,6 +62,16 @@ class OpenAIProvider:
         if content is None:
             raise ProviderUnavailable("model_refused_or_incomplete")
         return content
+
+    def moderate(self, text: str) -> set[str]:
+        """Names of the flagged categories. The endpoint is free and does not use tokens."""
+        self.calls += 1
+        try:
+            result = self.client.moderations.create(model=self.moderation_model, input=text)
+        except APIError as exc:
+            raise provider_error(exc) from None
+        categories = result.results[0].categories.model_dump(by_alias=True)
+        return {name for name, flagged in categories.items() if flagged}
 
     def embed(self, text: str) -> list[float]:
         self.calls += 1

@@ -1,125 +1,105 @@
+import json
+from pathlib import Path
+
 from sqlalchemy.orm import Session
 
 from app.db.models import Chunk
 from app.modules.cards.catalog import CARDS
 from app.rag.documents import get_or_create_document
+from app.rag.evidence import (
+    ascendant_tag,
+    aspect_tag,
+    house_tag,
+    orientation_tag,
+    placement_tag,
+)
 
-SIGNS = {
-    "Ari": "iniciativa e afirmação",
-    "Tau": "continuidade e recursos",
-    "Gem": "curiosidade e comunicação",
-    "Can": "cuidado e pertencimento",
-    "Leo": "expressão e reconhecimento",
-    "Vir": "organização e aperfeiçoamento",
-    "Lib": "reciprocidade e negociação",
-    "Sco": "profundidade e transformação",
-    "Sag": "exploração e sentido",
-    "Cap": "estrutura e compromisso",
-    "Aqu": "coletividade e experimentação",
-    "Pis": "imaginação e sensibilidade",
-}
-PLANET_THEMES = {
-    "sun": "identidade",
-    "moon": "necessidades emocionais",
-    "mercury": "comunicação",
-    "venus": "afetos e valores",
-    "mars": "iniciativa",
-    "jupiter": "expansão",
-    "saturn": "limites",
-    "uranus": "mudança",
-    "neptune": "imaginação",
-    "pluto": "transformação",
-}
+CORPUS = Path(__file__).parent / "corpus"
+TAROT = json.loads((CORPUS / "tarot.json").read_text(encoding="utf-8"))
+ASTROLOGY = json.loads((CORPUS / "astrology.json").read_text(encoding="utf-8"))
+PLANETS, SIGNS = ASTROLOGY["planets"], ASTROLOGY["signs"]
+SEED_VERSION = "3"
 
 
-HOUSE_THEMES = {
-    1: "apresentação de si e modo de iniciar experiências",
-    2: "recursos pessoais, sustento e percepção de valor",
-    3: "comunicação, aprendizado cotidiano e ambiente próximo",
-    4: "raízes, intimidade, moradia e sensação de pertencimento",
-    5: "expressão criativa, prazer e espaço para brincar",
-    6: "rotina, trabalho cotidiano e cuidado prático, sem diagnóstico de saúde",
-    7: "parcerias, acordos e relações de reciprocidade",
-    8: "recursos compartilhados, intimidade e transformações simbólicas",
-    9: "estudos amplos, exploração e construção de sentido",
-    10: "papel público, carreira e responsabilidades reconhecidas",
-    11: "amizades, grupos e projetos coletivos",
-    12: "recolhimento, elaboração interna e o que pede tempo para ser compreendido",
-}
-ASPECT_THEMES = {
-    "conjunction": "aproximação e combinação de temas; pode trazer foco ou intensificação",
-    "opposition": "polaridades que convidam a negociação e reconhecimento de perspectivas",
-    "square": "tensão que pode revelar conflitos de necessidades e pedir ajustes",
-    "trine": "fluidez entre temas, que ainda depende de escolhas e prática",
-    "sextile": "possibilidade de cooperação que pode ser cultivada ativamente",
-}
-SEED_VERSION = "2"
+def tarot_entries() -> list[dict]:
+    entries = []
+    for card in CARDS:
+        id_, name, text = card["id"], card["name"], TAROT[card["id"]]
+        facets = {
+            "upright": (orientation_tag(id_, False), f"{name}, na posição normal: "),
+            "reversed": (orientation_tag(id_, True), f"{name}, na posição invertida: "),
+            "love": (id_, f"{name}, em amor e vínculos: "),
+            "work": (id_, f"{name}, em trabalho e recursos: "),
+            "self": (id_, f"{name}, pergunta para refletir: "),
+        }
+        entries += [
+            dict(id=f"tarot:{id_}:{facet}", tags=[tag], content=intro + text[facet])
+            for facet, (tag, intro) in facets.items()
+        ]
+    return entries
+
+
+def astrology_entries() -> list[dict]:
+    entries = [
+        dict(
+            id=f"astro:{planet}:{sign}",
+            tags=[placement_tag(planet, sign)],
+            content=f"{p['name']} em {s['name']}. {p['name']} fala de {p['theme']}. "
+            f"Em {s['name']}, esse tema ganha um tom {s['style']}; pede atenção a {s['care']}. "
+            f"Pergunta para refletir: {p['question']} "
+            "É linguagem simbólica, não determina personalidade nem futuro.",
+        )
+        for planet, p in PLANETS.items()
+        for sign, s in SIGNS.items()
+    ]
+    entries += [
+        dict(
+            id=f"ascendant:{sign}",
+            tags=[ascendant_tag(sign)],
+            content=f"Ascendente em {s['name']}: o jeito de chegar e de ser percebido ganha um tom "
+            f"{s['style']}; pede atenção a {s['care']}. Só vale com horário de nascimento confiável.",
+        )
+        for sign, s in SIGNS.items()
+    ]
+    entries += [
+        dict(
+            id=f"house:{number}",
+            tags=[house_tag(int(number))],
+            content=f"Casa {number}: {house['theme']}. Pergunta para refletir: {house['question']} "
+            "Só vale com horário de nascimento confiável.",
+        )
+        for number, house in ASTROLOGY["houses"].items()
+    ]
+    entries += [
+        dict(
+            id=f"aspect:{aspect}",
+            tags=[aspect_tag(aspect)],
+            content=f"Aspecto {aspect}: {text} Não determina acontecimentos.",
+        )
+        for aspect, text in ASTROLOGY["aspects"].items()
+    ]
+    return entries
 
 
 def seed_knowledge(db: Session):
-    entries = [
-        dict(
-            id="tarot:" + c["id"],
-            topic="tarot",
-            tags=[c["id"]],
-            content=c["name"]
-            + ": "
-            + c["meaning"]
-            + " A orientação invertida pode convidar a refletir sobre bloqueio, excesso ou "
-            "interiorização desse tema; não muda a carta sorteada.",
-        )
-        for c in CARDS
-    ]
-    entries += [
-        dict(
-            id="astro:" + p + ":" + sign,
-            topic="astrology",
-            tags=[p, sign],
-            content=f"Na leitura simbólica, {p} se relaciona a {theme}; o signo {sign} "
-            f"acrescenta temas de {meaning}. Isso não determina personalidade ou futuro.",
-        )
-        for p, theme in PLANET_THEMES.items()
-        for sign, meaning in SIGNS.items()
-    ]
-    entries += [
-        dict(
-            id=f"house:{i}",
-            topic="astrology",
-            tags=[f"house-{i}"],
-            content=f"Na interpretação simbólica, a casa {i} se relaciona a {HOUSE_THEMES[i]}. "
-            "Sem horário confiável, não afirmar precisão de casas ou ascendente.",
-        )
-        for i in range(1, 13)
-    ]
-    entries += [
-        dict(
-            id="aspect:" + aspect,
-            topic="astrology",
-            tags=["aspect-" + aspect],
-            content=f"O aspecto {aspect} é interpretado simbolicamente como {theme}. "
-            "Não determina acontecimentos nem substitui contexto individual.",
-        )
-        for aspect, theme in ASPECT_THEMES.items()
-    ]
-    for topic in ("tarot", "astrology"):
-        grouped = sorted((x for x in entries if x["topic"] == topic), key=lambda x: x["id"])
+    for topic, entries in (("tarot", tarot_entries()), ("astrology", astrology_entries())):
         document, created = get_or_create_document(
             db,
             source="Arcana: acervo introdutório autoral",
             topic=topic,
             version=SEED_VERSION,
             license="AGPL-3.0-or-later",
-            entries=grouped,
+            entries=entries,
         )
         if created:
-            for index, entry in enumerate(grouped):
-                db.add(
-                    Chunk(
-                        id=f"seed-v{SEED_VERSION}:" + entry["id"],
-                        document_id=document.id,
-                        chunk_index=index,
-                        tags=entry["tags"],
-                        content=entry["content"],
-                    )
+            db.add_all(
+                Chunk(
+                    id=f"seed-v{SEED_VERSION}:" + entry["id"],
+                    document_id=document.id,
+                    chunk_index=index,
+                    tags=entry["tags"],
+                    content=entry["content"],
                 )
+                for index, entry in enumerate(entries)
+            )
     db.commit()

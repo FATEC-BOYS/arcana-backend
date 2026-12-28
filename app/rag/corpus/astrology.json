@@ -1,0 +1,173 @@
+{
+  "planets": {
+    "sun": {
+      "name": "Sol",
+      "theme": "identidade, vitalidade e o jeito de ocupar o próprio lugar",
+      "question": "O que faz você se sentir inteiro?"
+    },
+    "moon": {
+      "name": "Lua",
+      "theme": "necessidades emocionais, memória afetiva e o que traz aconchego",
+      "question": "O que acalma você de verdade?"
+    },
+    "mercury": {
+      "name": "Mercúrio",
+      "theme": "pensamento, fala, escuta e o modo de aprender",
+      "question": "Como você conversa consigo?"
+    },
+    "venus": {
+      "name": "Vênus",
+      "theme": "afeto, prazer, valores e o modo de se aproximar",
+      "question": "O que você chama de bonito e de justo no amor?"
+    },
+    "mars": {
+      "name": "Marte",
+      "theme": "desejo, iniciativa, raiva e o modo de ir atrás do que quer",
+      "question": "Pelo que você se move sem precisar de empurrão?"
+    },
+    "jupiter": {
+      "name": "Júpiter",
+      "theme": "confiança, crescimento e busca de sentido",
+      "question": "Onde você se permite acreditar?"
+    },
+    "saturn": {
+      "name": "Saturno",
+      "theme": "limite, tempo, responsabilidade e maturidade construída",
+      "question": "Que esforço vale a pena sustentar?"
+    },
+    "uranus": {
+      "name": "Urano",
+      "theme": "liberdade, ruptura e originalidade, em parte marca de uma geração",
+      "question": "Que regra você já não reconhece como sua?"
+    },
+    "neptune": {
+      "name": "Netuno",
+      "theme": "sonho, compaixão e idealização, em parte marca de uma geração",
+      "question": "O que você sonha e ainda não conferiu com a realidade?"
+    },
+    "pluto": {
+      "name": "Plutão",
+      "theme": "intensidade, poder e transformação, em parte marca de uma geração",
+      "question": "O que está pronto para se transformar em você?"
+    }
+  },
+  "signs": {
+    "Ari": {
+      "name": "Áries",
+      "style": "direto, corajoso e com gosto por começar",
+      "care": "pressa e impaciência com o ritmo dos outros"
+    },
+    "Tau": {
+      "name": "Touro",
+      "style": "calmo, sensorial e fiel ao que tem valor",
+      "care": "apego ao conhecido e resistência a mudar"
+    },
+    "Gem": {
+      "name": "Gêmeos",
+      "style": "curioso, leve e movido a conversa",
+      "care": "dispersão e dificuldade de aprofundar"
+    },
+    "Can": {
+      "name": "Câncer",
+      "style": "protetor, sensível e ligado às raízes",
+      "care": "guardar mágoa e se fechar na concha"
+    },
+    "Leo": {
+      "name": "Leão",
+      "style": "caloroso, criativo e generoso com a própria luz",
+      "care": "depender de aplauso para reconhecer o próprio valor"
+    },
+    "Vir": {
+      "name": "Virgem",
+      "style": "atento, prestativo e cuidadoso com detalhes",
+      "care": "autocrítica e cobrança de perfeição"
+    },
+    "Lib": {
+      "name": "Libra",
+      "style": "diplomático, estético e interessado no outro",
+      "care": "adiar escolhas para não desagradar"
+    },
+    "Sco": {
+      "name": "Escorpião",
+      "style": "intenso, reservado e disposto a ir ao fundo",
+      "care": "controle e desconfiança por medo de se expor"
+    },
+    "Sag": {
+      "name": "Sagitário",
+      "style": "aberto, franco e faminto por horizonte",
+      "care": "prometer demais e fugir do que limita"
+    },
+    "Cap": {
+      "name": "Capricórnio",
+      "style": "persistente, realista e voltado ao longo prazo",
+      "care": "dureza consigo e dificuldade de descansar"
+    },
+    "Aqu": {
+      "name": "Aquário",
+      "style": "independente, inventivo e ligado ao coletivo",
+      "care": "distância emocional e teimosia nas ideias"
+    },
+    "Pis": {
+      "name": "Peixes",
+      "style": "imaginativo, empático e permeável ao ambiente",
+      "care": "se perder no outro e evitar limites"
+    }
+  },
+  "houses": {
+    "1": {
+      "theme": "o modo de chegar aos lugares, a aparência e os começos",
+      "question": "Que primeira impressão você quer sustentar?"
+    },
+    "2": {
+      "theme": "recursos próprios, sustento, talentos e senso de valor",
+      "question": "O que você tem de seu, além do que possui?"
+    },
+    "3": {
+      "theme": "conversas, estudos do dia a dia, irmãos e vizinhança",
+      "question": "Que conversa está pedindo para acontecer?"
+    },
+    "4": {
+      "theme": "casa, raízes, intimidade e sensação de pertencimento",
+      "question": "Onde você pode tirar a armadura?"
+    },
+    "5": {
+      "theme": "criação, prazer, romance e espaço para brincar",
+      "question": "O que você faz só porque dá alegria?"
+    },
+    "6": {
+      "theme": "rotina, trabalho cotidiano e cuidados práticos, sem diagnóstico de saúde",
+      "question": "Que hábito pequeno mudaria seus dias?"
+    },
+    "7": {
+      "theme": "parcerias, casamento, acordos e o encontro com o outro",
+      "question": "O que você procura no outro que também é seu?"
+    },
+    "8": {
+      "theme": "intimidade, recursos compartilhados e transformações simbólicas",
+      "question": "O que você só divide com quem confia?"
+    },
+    "9": {
+      "theme": "viagens, estudos amplos, crenças e busca de sentido",
+      "question": "Que horizonte mudou o seu jeito de pensar?"
+    },
+    "10": {
+      "theme": "carreira, papel público, reputação e responsabilidade",
+      "question": "Pelo que você gostaria de ser lembrado?"
+    },
+    "11": {
+      "theme": "amizades, grupos, projetos coletivos e futuro imaginado",
+      "question": "Com quem você sonha em conjunto?"
+    },
+    "12": {
+      "theme": "recolhimento, bastidores, sonhos e o que pede tempo para ser entendido",
+      "question": "O que aparece quando tudo fica quieto?"
+    }
+  },
+  "aspects": {
+    "conjunction": "Dois temas falam ao mesmo tempo, como uma só voz. Pode trazer foco e intensidade, e também dificuldade de separar um do outro.",
+    "opposition": "Dois temas se olham de frente, em pontas opostas. Costuma aparecer como puxão entre dois lados, e convida a negociar em vez de escolher um só.",
+    "square": "Dois temas se atritam num ângulo desconfortável. A tensão incomoda e também move: mostra onde um ajuste pode destravar energia.",
+    "trine": "Dois temas se entendem com facilidade. É um talento que flui, e que por ser fácil pode passar despercebido ou ficar sem uso.",
+    "sextile": "Dois temas cooperam quando recebem um convite. É uma porta destrancada: abre com iniciativa, não sozinha."
+  }
+}

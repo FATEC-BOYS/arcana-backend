@@ -2,6 +2,7 @@ from fastapi import APIRouter, Depends, Header, HTTPException, Query
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from app.ai.guard import is_blocked
 from app.api.schemas import MessageOut
 from app.core.config import get_settings
 from app.core.security import require_user
@@ -122,6 +123,8 @@ def retry_message(
         raise HTTPException(404, "Message not found")
     if row.status != "completed" or message.status != "failed":
         raise HTTPException(409, "Only failed messages on completed readings can be retried")
+    if is_blocked(message.error_code):
+        raise HTTPException(409, "This question cannot be interpreted; ask a different one")
     jobs = list(db.scalars(select(Job).where(Job.reading_id == row.id)))
     if any(job.status in ("pending", "processing") for job in jobs):
         raise HTTPException(409, "A response is already being generated")

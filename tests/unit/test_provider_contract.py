@@ -112,3 +112,17 @@ def test_malformed_output_never_becomes_a_reading():
     with make_client(handler) as client:
         with pytest.raises(ProviderUnavailable, match="invalid_model_output"):
             OpenAIProvider(client).structured(system="test", payload="{}", schema=Interpretation)
+
+
+def test_moderation_contract_returns_flagged_names():
+    def handler(request):
+        assert request.url.path == "/v1/moderations"
+        flags = {"hate": False, "self-harm/intent": True, "sexual/minors": False}
+        return httpx.Response(200, json={
+            "id": "m", "model": "test",
+            "results": [{"flagged": True, "categories": flags, "category_scores": {},
+                         "category_applied_input_types": {}}],
+        })
+
+    with make_client(handler) as client:
+        assert OpenAIProvider(client).moderate("texto") == {"self-harm/intent"}

@@ -10,6 +10,7 @@ class Settings(BaseSettings):
     environment: Literal["development", "test", "production"] = Field(
         default="development", validation_alias="ARCANA_ENV"
     )
+    retrieval_limit: int = Field(default=36, ge=5, le=60)
     daily_chart_limit: int = Field(default=30, ge=1, le=1000)
     daily_message_limit: int = Field(default=60, ge=1, le=1000)
     max_job_attempts: int = Field(default=3, ge=1, le=5)
@@ -20,6 +21,7 @@ class Settings(BaseSettings):
     openai_api_key: SecretStr | None = None
     llm_model: str = "gpt-4.1-mini"
     embedding_model: str = "text-embedding-3-small"
+    moderation_model: str = "omni-moderation-latest"
     daily_reading_limit: int = Field(default=20, ge=1, le=1000)
     max_messages_per_reading: int = Field(default=30, ge=1, le=100)
     auth_window_seconds: int = 900

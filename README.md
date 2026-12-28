@@ -61,8 +61,27 @@ Por padrão a recuperação usa tags das cartas/planetas, sem chamadas de embedd
 para o acervo; PostgreSQL passa a usar similaridade cosseno. Há custo de API.
 O modelo de embeddings deve permanecer o mesmo entre ingestão e consulta.
 
+A leitura só recebe trechos sobre os próprios fatos: a etiqueta nomeia o fato inteiro
+(`major-00:reversed`, `sun:Can`), e cada fato tem sua vez até `RETRIEVAL_LIMIT` (36). Com
+embeddings, a proximidade com a pergunta decide quais trechos de cada fato vêm primeiro.
+O acervo autoral fica em `app/rag/corpus`.
+
 Importação: `python -m scripts.manage ingest caminho/documento.json`.
-Schema: source, version, license, topic (`tarot`/`astrology`), tags e text.
+Schema: source, version, license, topic (`tarot`/`astrology`) e `sections`, cada uma com
+heading, tags e text. Um texto curto sobre um só assunto pode usar `tags` e `text` direto.
+Etiquetas: carta `major-00`, carta e posição `major-00:upright`/`:reversed`, posicionamento
+`sun:Can`, `ascendant:Can`, `house-4`, `aspect-square` e `general` (vale para qualquer leitura).
+O texto é dividido entre frases, em até 1200 caracteres, repetindo o título da seção.
+
+## Proteção das perguntas e respostas
+
+Antes da interpretação, o texto perde caracteres invisíveis, passa pela moderação da OpenAI
+(gratuita, `MODERATION_MODEL`) e por um classificador (uma chamada de chat). Perguntas barradas
+terminam com `error_code` `guard_crisis`, `guard_violence_victim`, `guard_harm`,
+`guard_offensive`, `guard_sexual` ou `guard_injection`, sem interpretação e sem nova tentativa.
+A resposta passa pelo revisor, pela moderação e por uma busca de trechos das instruções
+(`unsafe_answer`). Se a proteção estiver indisponível, a leitura não é gerada.
+`python -m scripts.evaluate_guard --max-calls 40` mede acertos com casos sintéticos (pago).
 Não importe material sem direito de uso. Não há upload público para o acervo global.
 
 ## Autenticação / frontend
