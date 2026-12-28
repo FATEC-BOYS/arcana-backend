@@ -24,19 +24,46 @@ class Settings(BaseSettings):
     moderation_model: str = "omni-moderation-latest"
     daily_reading_limit: int = Field(default=20, ge=1, le=1000)
     max_messages_per_reading: int = Field(default=30, ge=1, le=100)
-    auth_window_seconds: int = 900
-    auth_attempt_limit: int = 20
+    auth_window_seconds: int = Field(default=900, ge=60, le=86400)
+    auth_attempt_limit: int = Field(default=20, ge=1, le=10000)
+    auth_account_attempt_limit: int = Field(default=10, ge=1, le=10000)
+    auth_session_attempt_limit: int = Field(default=120, ge=1, le=10000)
+    # Opt in only after validating the actual edge proxy's source ranges.
+    trusted_proxy_cidrs: list[str] = []
+    ai_release_approved: bool = False
+    daily_provider_call_limit: int = Field(default=300, ge=1, le=100000)
     # Generate a random value for production. Used only to pseudonymize rate-limit keys.
     rate_limit_secret: SecretStr = SecretStr("local-development-only")
     public_frontend_url: str = "http://localhost:4200"
     captcha_enabled: bool = False
     turnstile_secret_key: SecretStr | None = None
     turnstile_hostnames: list[str] = []
+    mail_transport: Literal["smtp", "resend"] = "smtp"
+    mail_from: str | None = None
+    resend_api_key: SecretStr | None = None
+    # Set on the API only after verifying the worker's credentials.
+    resend_delivery_ready: bool = False
     smtp_host: str | None = None
     smtp_port: int = 587
     smtp_username: str | None = None
     smtp_password: SecretStr | None = None
     smtp_from: str | None = None
+
+    @property
+    def mail_sender(self) -> str | None:
+        return self.mail_from or self.smtp_from
+
+    @property
+    def password_recovery_configured(self) -> bool:
+        if self.mail_transport == "resend":
+            return bool(self.mail_sender and self.resend_delivery_ready)
+        return bool(self.mail_sender and self.smtp_host)
+
+    @property
+    def ai_configured(self) -> bool:
+        return bool(self.openai_api_key and (
+            self.environment != "production" or self.ai_release_approved
+        ))
 
     @model_validator(mode="after")
     def production_settings(self):
@@ -49,6 +76,11 @@ class Settings(BaseSettings):
             or any(not hostname.strip() or "*" in hostname for hostname in self.turnstile_hostnames)
         ):
             raise ValueError("CAPTCHA requires a secret and explicit allowed hostnames")
+        from ipaddress import ip_network
+
+        for cidr in self.trusted_proxy_cidrs:
+            if ip_network(cidr, strict=True).prefixlen == 0:
+                raise ValueError("TRUSTED_PROXY_CIDRS must not trust all addresses")
         if "*" in self.cors_origins:
             raise ValueError("Use explicit frontend origins, not wildcard CORS")
         return self

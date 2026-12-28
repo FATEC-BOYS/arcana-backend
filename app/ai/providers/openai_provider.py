@@ -1,7 +1,11 @@
 from openai import APIError, OpenAI
 from pydantic import ValidationError
+from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
+from app.core.rate_limit import private_key, take
+from app.db.models import now
+from app.db.session import get_engine
 
 
 class ProviderUnavailable(RuntimeError):
@@ -30,6 +34,7 @@ class OpenAIProvider:
         settings = get_settings()
         if client is None and not settings.openai_api_key:
             raise ProviderUnavailable("llm_not_configured")
+        self.enforce_budget = client is None and settings.environment == "production"
         self.client = client or OpenAI(
             api_key=settings.openai_api_key.get_secret_value(), timeout=30, max_retries=0
         )
@@ -37,10 +42,21 @@ class OpenAIProvider:
         self.moderation_model = settings.moderation_model
         self.input_tokens = self.output_tokens = self.embedding_tokens = self.calls = 0
 
+    def _reserve_call(self):
+        if self.enforce_budget:
+            day = now() // 86400
+            with Session(get_engine()) as db:
+                if not take(
+                    db, private_key("provider:global", str(day)),
+                    get_settings().daily_provider_call_limit, (day + 1) * 86400,
+                ):
+                    raise ProviderUnavailable("provider_daily_budget_exhausted")
+        self.calls += 1
+
     def structured(self, *, system: str, payload: str, schema):
         if len(payload) > get_settings().max_context_chars:
             raise ProviderUnavailable("context_limit_exceeded")
-        self.calls += 1
+        self._reserve_call()
         try:
             result = self.client.chat.completions.parse(
                 model=self.model,
@@ -65,7 +81,7 @@ class OpenAIProvider:
 
     def moderate(self, text: str) -> set[str]:
         """Names of the flagged categories. The endpoint is free and does not use tokens."""
-        self.calls += 1
+        self._reserve_call()
         try:
             result = self.client.moderations.create(model=self.moderation_model, input=text)
         except APIError as exc:
@@ -74,7 +90,7 @@ class OpenAIProvider:
         return {name for name, flagged in categories.items() if flagged}
 
     def embed(self, text: str) -> list[float]:
-        self.calls += 1
+        self._reserve_call()
         try:
             result = self.client.embeddings.create(
                 model=self.embedding_model, input=text, dimensions=1536

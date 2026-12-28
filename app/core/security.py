@@ -1,16 +1,16 @@
 import hashlib
-import hmac
 import secrets
+from ipaddress import ip_address, ip_network
 
 from fastapi import Depends, HTTPException, Request
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pwdlib import PasswordHash
-from sqlalchemy import delete, select
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
-from app.db.models import AuthSession, RateBucket, User, now
+from app.core.rate_limit import private_key, take
+from app.db.models import AuthSession, User, now
 from app.db.session import get_session
 
 passwords = PasswordHash.recommended()
@@ -55,26 +55,40 @@ def require_user(
     return user
 
 
+def client_ip(request: Request) -> str:
+    """Use one validated proxy-provided IP only for explicitly trusted peers."""
+    peer = request.client.host if request.client else "unknown"
+    try:
+        address = ip_address(peer)
+        trusted = any(
+            address in ip_network(cidr) for cidr in get_settings().trusted_proxy_cidrs
+        )
+        values = request.headers.getlist("x-real-ip")
+        if trusted and len(values) == 1:
+            return str(ip_address(values[0]))
+        return str(address)
+    except ValueError:
+        return peer
+
+
+def _check_bucket(db: Session, namespace: str, subject: str, limit: int) -> None:
+    window = get_settings().auth_window_seconds
+    if not take(db, private_key(namespace, subject), limit, now() + window):
+        raise HTTPException(429, "Too many authentication attempts", headers={"Retry-After": str(window)})
+
+
 def auth_rate_limit(request: Request, db: Session = Depends(get_session)):
     settings = get_settings()
-    # Trust direct peer only; reverse proxy trust must be configured explicitly at deployment.
-    peer = request.client.host if request.client else "unknown"
-    key = hmac.new(
-        settings.rate_limit_secret.get_secret_value().encode(), peer.encode(), hashlib.sha256
-    ).hexdigest()
-    row = db.scalar(select(RateBucket).where(RateBucket.key == key).with_for_update())
-    if row is None:
-        db.add(RateBucket(key=key, count=1, expires=now() + settings.auth_window_seconds))
-    elif row.expires <= now():
-        row.count, row.expires = 1, now() + settings.auth_window_seconds
-    elif row.count >= settings.auth_attempt_limit:
-        raise HTTPException(429, "Too many authentication attempts", headers={"Retry-After": "900"})
-    else:
-        row.count += 1
-    try:
-        db.commit()
-    except IntegrityError:
-        db.rollback()
-        raise HTTPException(429, "Retry authentication shortly") from None
-    db.execute(delete(RateBucket).where(RateBucket.expires < now() - 86400))
-    db.commit()
+    scope = request.url.path.rsplit("/", 1)[-1]
+    limit = (
+        settings.auth_session_attempt_limit
+        if scope in {"refresh", "logout"} else settings.auth_attempt_limit
+    )
+    _check_bucket(db, f"auth:peer:{scope}", client_ip(request), limit)
+
+
+def auth_account_limit(db: Session, scope: str, email: str) -> None:
+    # Called after CAPTCHA, so anonymous requests without a verified challenge
+    # cannot exhaust someone else's account bucket.
+    _check_bucket(db, f"auth:account:{scope}", email.strip().lower(),
+                  get_settings().auth_account_attempt_limit)
