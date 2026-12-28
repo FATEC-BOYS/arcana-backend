@@ -16,7 +16,9 @@ def inspect_system():
     report = {
         "environment": settings.environment,
         "database": "unavailable",
-        "ai_configured": bool(settings.openai_api_key),
+        "ai_configured": settings.ai_configured,
+        "ai_release_approved": settings.ai_release_approved,
+        "password_recovery_configured": settings.password_recovery_configured,
         "smtp_configured": bool(settings.smtp_host and settings.smtp_from),
     }
     try:

@@ -34,8 +34,8 @@ def capabilities():
         "natal_astrology": True,
         "unknown_birth_time": True,
         "chart_svg": True,
-        "ai_configured": bool(settings.openai_api_key),
-        "password_recovery_configured": bool(settings.smtp_host and settings.smtp_from),
+        "ai_configured": settings.ai_configured,
+        "password_recovery_configured": settings.password_recovery_configured,
         "streaming": "sse",
         "quota_reset_timezone": "UTC",
     }

@@ -18,8 +18,10 @@ from app.ai.orchestration.graph import InvalidGeneration, build_reading_graph
 from app.ai.prompts.templates import PROMPT_VERSION
 from app.ai.providers.openai_provider import OpenAIProvider, ProviderFailure, ProviderUnavailable
 from app.core.config import get_settings
+from app.core.rate_limit import cleanup_expired
 from app.db.models import Chunk, Event, GenerationRun, Job, KnowledgeDocument, Message, Reading, now
 from app.db.session import get_engine
+from app.jobs.mail_worker import process_one as process_mail
 from app.rag.evidence import evidence_tags
 from app.rag.retrieval import retrieve
 
@@ -87,6 +89,9 @@ def process_one(provider_factory=OpenAIProvider) -> bool:
     trace = RunTrace()
     result, error, retryable, retrieval_mode = None, None, False, "metadata"
     try:
+        settings = get_settings()
+        if settings.environment == "production" and settings.openai_api_key and not settings.ai_release_approved:
+            raise ProviderUnavailable("ai_release_not_approved")
         provider = provider_factory()
         with Session(get_engine()) as db:
             job = db.get(Job, job_id)
@@ -248,13 +253,29 @@ def main():
     stop = threading.Event()
     for signum in (signal.SIGINT, signal.SIGTERM):
         signal.signal(signum, lambda *_: stop.set())
+    next_mail_poll = 0.0
+    next_rate_cleanup = 0.0
     while not stop.is_set():
         try:
             processed = process_one()
         except SQLAlchemyError:
             logging.warning("worker_database_unavailable")
             processed = False
-        if not processed:
+        if time.monotonic() >= next_rate_cleanup:
+            next_rate_cleanup = time.monotonic() + 60
+            try:
+                with Session(get_engine()) as db:
+                    cleanup_expired(db)
+            except SQLAlchemyError:
+                logging.warning("rate_bucket_cleanup_unavailable")
+        mailed = False
+        if time.monotonic() >= next_mail_poll:
+            next_mail_poll = time.monotonic() + 5
+            try:
+                mailed = process_mail()
+            except SQLAlchemyError:
+                logging.warning("mail_worker_database_unavailable")
+        if not processed and not mailed:
             stop.wait(1)
 
 

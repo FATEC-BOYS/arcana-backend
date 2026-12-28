@@ -11,6 +11,7 @@ from app.core.captcha import verify_captcha
 from app.core.config import get_settings
 from app.core.security import (
     DUMMY_HASH,
+    auth_account_limit,
     auth_rate_limit,
     digest,
     issue_session,
@@ -59,6 +60,7 @@ class UserOut(BaseModel):
 @router.post("/register", status_code=201, response_model=TokenOut)
 def register(body: Register, db: Session = Depends(get_session)):
     verify_captcha(body.captcha_token, "register")
+    auth_account_limit(db, "register", str(body.email))
     user = User(
         email=str(body.email).lower(),
         name=body.name.strip() or "Arcana",
@@ -76,6 +78,7 @@ def register(body: Register, db: Session = Depends(get_session)):
 @router.post("/login", response_model=TokenOut)
 def login(body: Login, db: Session = Depends(get_session)):
     verify_captcha(body.captcha_token, "login")
+    auth_account_limit(db, "login", str(body.email))
     user = db.scalar(select(User).where(User.email == str(body.email).lower()))
     if not passwords.verify(body.password, user.password_hash if user else DUMMY_HASH) or not user:
         raise HTTPException(401, "Invalid credentials")
@@ -108,8 +111,9 @@ def logout(user: User = Depends(require_user), db: Session = Depends(get_session
 @router.post("/forgot-password", status_code=202)
 def forgot(body: Forgot, db: Session = Depends(get_session)):
     verify_captcha(body.captcha_token, "forgot")
+    auth_account_limit(db, "forgot", str(body.email))
     settings = get_settings()
-    if not settings.smtp_host or not settings.smtp_from:
+    if not settings.password_recovery_configured:
         raise HTTPException(503, "Password recovery email is not configured")
     user = db.scalar(select(User).where(User.email == str(body.email).lower()))
     if user:
