@@ -13,7 +13,7 @@ O acervo global é independente. Cálculos natais são snapshots, identificados 
 Data/hora local é convertida por zoneinfo para UTC antes de chamar Kerykeion (online=False).
 Sistema tropical, Placidus, latitude entre -66 e 66 graus, datas de 1900 até hoje.
 Horário desconhecido usa meio-dia local apenas para posições aproximadas: sem casas, ascendente,
-aspectos ou SVG. A incerteza acompanha o resultado e o contexto dos agentes. Não há retificação,
+nem aspectos. A incerteza acompanha o resultado e o contexto dos agentes. Não há retificação,
 geocodificação nem inferência do fuso por coordenada.
 O cliente deve fornecer coordenadas e fuso coerentes. fold resolve repetições de horário.
 Swiss Ephemeris é serializado por lock no processo devido a estado global. A distribuição

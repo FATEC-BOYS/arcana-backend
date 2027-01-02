@@ -5,7 +5,7 @@ from app.core.config import get_settings
 from app.core.security import check_bucket, client_ip
 from app.core.tally import note
 from app.db.session import get_session
-from app.modules.sky.schemas import Recipe
+from app.modules.sky.schemas import Natal, Recipe
 from app.modules.sky.service import PressFailure, draw_preview
 
 router = APIRouter()
@@ -21,5 +21,5 @@ def preview(recipe: Recipe, request: Request, db: Session = Depends(get_session)
     except PressFailure as failure:
         note(db, f"press:{failure}")
         raise HTTPException(503, "press_unavailable") from None
-    note(db, "preview:sky")
+    note(db, "preview:natal" if isinstance(recipe, Natal) else "preview:sky")
     return Response(picture, media_type="image/webp")

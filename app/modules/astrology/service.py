@@ -38,7 +38,7 @@ HOUSES = [
 
 
 def calculate_natal(body: BirthInput) -> dict:
-    from kerykeion import AstrologicalSubjectFactory, ChartDataFactory, ChartDrawer
+    from kerykeion import AstrologicalSubjectFactory, ChartDataFactory
 
     local = datetime.combine(body.birth_date, body.birth_time or time(12, 0)).replace(
         tzinfo=ZoneInfo(body.timezone), fold=body.fold or 0
@@ -66,7 +66,6 @@ def calculate_natal(body: BirthInput) -> dict:
         houses = {name: getattr(subject, name).model_dump(mode="json") for name in HOUSES}
         data = chart.model_dump(mode="json")
         known_time = body.birth_time is not None
-        svg = ChartDrawer(chart, theme="dark").generate_svg_string() if known_time else None
         if not known_time:
             houses = {}
             for planet in planets.values():
@@ -81,7 +80,6 @@ def calculate_natal(body: BirthInput) -> dict:
         "ephemeris_precision": "Moshier analytical fallback; no external ephemeris files bundled",
         "utc": utc.isoformat(),
         "birth_time_known": known_time,
-        "svg": svg,
         "planets": planets,
         "houses": houses,
         "ascendant": houses.get("first_house"),
@@ -96,7 +94,7 @@ def calculate_natal(body: BirthInput) -> dict:
                 else [
                     "Horário desconhecido: posições aproximadas calculadas ao meio-dia local. "
                     "A Lua e planetas próximos a limites de signo podem variar ao longo do dia. "
-                    "Casas, ascendente, aspectos e SVG não são apresentados."
+                    "Casas, ascendente e aspectos não são apresentados."
                 ]
             ),
         ],

@@ -4,6 +4,7 @@ from zoneinfo import ZoneInfo
 
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field, model_validator
 
+from app.modules.astrology.schemas import BirthInput
 from app.modules.encounters.schemas import valid_timezone
 
 # Without the hour the sky of the early evening is shown, when stars are out almost everywhere.
@@ -18,11 +19,10 @@ class Place(BaseModel):
     timezone: Annotated[str, Field(min_length=1, max_length=64), AfterValidator(valid_timezone)]
 
 
-class Recipe(BaseModel):
+class Choices(BaseModel):
     """What the person chose: enough to draw the same frame again."""
 
     model_config = ConfigDict(extra="forbid")
-    model: Literal["watch", "line", "atlas"]
     palette: Literal["wine", "ruby", "letter", "black"]
     date: date
     time: str | None = Field(pattern=r"^([01]\d|2[0-3]):[0-5]\d$")
@@ -30,6 +30,12 @@ class Recipe(BaseModel):
     place: Place
     title: str = Field(max_length=80)
     names: str = Field(max_length=80)
+
+
+class Sky(Choices):
+    """The stars over a place at an instant."""
+
+    model: Literal["watch", "line", "atlas"]
 
     @model_validator(mode="after")
     def hour_existed(self):
@@ -49,3 +55,26 @@ class Recipe(BaseModel):
     @property
     def moment(self) -> datetime:
         return self._moments()[-1 if self.second else 0]
+
+
+class Natal(Choices):
+    """The signs, houses and planets of a birth."""
+
+    model: Literal["natal"]
+
+    @model_validator(mode="after")
+    def can_be_calculated(self):
+        _ = self.birth
+        return self
+
+    @property
+    def birth(self) -> BirthInput:
+        """The same rules of the charts of the account apply here."""
+        return BirthInput(
+            birth_date=self.date, birth_time=self.time, fold=int(self.second),
+            latitude=self.place.latitude, longitude=self.place.longitude,
+            timezone=self.place.timezone,
+        )
+
+
+Recipe = Annotated[Sky | Natal, Field(discriminator="model")]

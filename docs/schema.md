@@ -30,7 +30,7 @@ versão. Citações históricas continuam armazenadas com seu texto na interpret
 AuthSession, ResetToken, Mail e RateBucket completam as entidades de infraestrutura.
 Tally (daily_tallies) guarda quantas vezes algo aconteceu em cada dia de REPORT_TIMEZONE, sem conta,
 e-mail, IP nem texto, e por isso não é apagado com a conta. Nomes: `visit`; `new:user`, `new:order`,
-`new:encounter`; `use:reading`, `use:chart`, `use:message` (com as novas tentativas); `preview:sky`;
+`new:encounter`; `use:reading`, `use:chart`, `use:message` (com as novas tentativas); `preview:sky` e `preview:natal`;
 `file:<arquivo>`; `limit:<limite>` a cada recusa 429; `press:busy` e `press:failed`; `mail:sent`,
 `mail:failed` (cada tentativa) e `mail:expired`; `ai:calls|input|output|embedding:<modelo>` e
 `ai:error:<código>`. O passado que ainda existia no banco foi contado na migração 0010.

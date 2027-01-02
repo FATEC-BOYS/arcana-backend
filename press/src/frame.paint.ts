@@ -6,7 +6,7 @@ import { planetName, planetStroke } from "./planets.ts";
 type Ctx = SKRSContext2D;
 export const SHEET = { w: 3000, h: 4000 };
 /** Where the sheet begins and ends, counted from the top of the art. */
-interface Reach { top: number; bottom: number }
+export interface Reach { top: number; bottom: number }
 export interface Words { title: string; names: string; when: string; where: string; coordinates: string; /** Local hour, from 0 to 24, or null when nobody knows it. */ hour: number | null }
 export interface Palette {
   ground: [string, string, string]; glow: [string, string]; /** Engraved lines over the ground. */ line: string; /** Title, from top to bottom. */ title: [string, string, string]; text: string; paper: boolean;
@@ -20,10 +20,10 @@ export const PALETTES: Record<string, Palette> = {
   black: { ground: ["#2a2321", "#130f0e", "#070504"], glow: ["#8f5c30", "#4a332c"], line: "#c6a26a", title: ["#f0dfb8", "#cda662", "#8f6530"], text: "#efe1c8", paper: false, flat: { ground: "#100d0c", ink: "#f8f1e4", accent: "#c9a468" } },
 };
 export type Model = "watch" | "line" | "atlas";
-const C = { x: 1500, y: 1700 }, R = 985;
-const DIAL = { rim: R + 26, mark: R + 120, hours: R + 262, edge: R + 306 };
+export const C = { x: 1500, y: 1700 }, R = 985;
+export const DIAL = { rim: R + 26, mark: R + 120, hours: R + 262, edge: R + 306 };
 /** Each family goes on in its extended letters, and the hand in the text face, so no name loses a letter. */
-const CAPS = '"Cinzel", "Cinzel Extended"', TEXT = '"Cormorant Garamond", "Cormorant Garamond Extended"';
+export const CAPS = '"Cinzel", "Cinzel Extended"', TEXT = '"Cormorant Garamond", "Cormorant Garamond Extended"';
 const TITLE = `"Cinzel Decorative", ${CAPS}`, HAND = `"Petit Formal Script", "Petit Formal Script Extended", ${TEXT}`;
 /** Old gold: worn, with little shine. */
 const GOLD = ["#4f3513", "#cdb079", "#8d672f", "#ddc896", "#6b4a1d", "#b9965a", "#452d0f", "#c3a36b"];
@@ -38,7 +38,7 @@ function sheet(w: number, h: number) {
   return createCanvas(w, h).getContext("2d");
 }
 /** Runs a drawing with the origin at a point of a circle; 0 is the top and angles follow the clock. */
-function at(c: Ctx, deg: number, r: number, draw: () => void, x = C.x, y = C.y) {
+export function at(c: Ctx, deg: number, r: number, draw: () => void, x = C.x, y = C.y) {
   c.save();
   c.translate(x, y);
   c.rotate(rad(deg));
@@ -46,11 +46,11 @@ function at(c: Ctx, deg: number, r: number, draw: () => void, x = C.x, y = C.y) 
   draw();
   c.restore();
 }
-function circle(c: Ctx, r: number, x = C.x, y = C.y) {
+export function circle(c: Ctx, r: number, x = C.x, y = C.y) {
   c.beginPath();
   c.arc(x, y, r, 0, 7);
 }
-function band(c: Ctx, inner: number, outer: number, fill: string | ReturnType<typeof metal>) {
+export function band(c: Ctx, inner: number, outer: number, fill: string | ReturnType<typeof metal>) {
   c.beginPath();
   c.arc(C.x, C.y, outer, 0, Math.PI * 2);
   c.closePath();
@@ -59,12 +59,12 @@ function band(c: Ctx, inner: number, outer: number, fill: string | ReturnType<ty
   c.fillStyle = fill;
   c.fill();
 }
-function metal(c: Ctx, turn = 0.6, x = C.x, y = C.y) {
+export function metal(c: Ctx, turn = 0.6, x = C.x, y = C.y) {
   const g = c.createConicGradient(turn, x, y), n = GOLD.length * 2;
   for (let i = 0; i <= n; i++) g.addColorStop(i / n, GOLD[i % GOLD.length]);
   return g;
 }
-function spark(c: Ctx, x: number, y: number, long: number, short = long * 0.62, waist = 0.07) {
+export function spark(c: Ctx, x: number, y: number, long: number, short = long * 0.62, waist = 0.07) {
   c.beginPath();
   for (let i = 0; i < 8; i++) {
     const a = (i * Math.PI) / 4, k = i % 2 ? long * waist : i % 4 ? short : long;
@@ -73,7 +73,7 @@ function spark(c: Ctx, x: number, y: number, long: number, short = long * 0.62, 
   c.closePath();
   c.fill();
 }
-function halo(c: Ctx, x: number, y: number, r: number, color: string, strength: number) {
+export function halo(c: Ctx, x: number, y: number, r: number, color: string, strength: number) {
   const g = c.createRadialGradient(x, y, 0, x, y, r);
   c.save();
   c.globalAlpha *= strength;
@@ -104,7 +104,7 @@ function gear(c: Ctx, x: number, y: number, r: number, teeth: number) {
   }, x, y);
 }
 /** Letters along a circle. Those of the lower half turn around so they can be read. */
-function curved(c: Ctx, text: string, deg: number, r: number, gap: number) {
+export function curved(c: Ctx, text: string, deg: number, r: number, gap: number) {
   const under = Math.cos(rad(deg)) < -0.01, side = under ? -1 : 1, widths = [...text].map((l) => c.measureText(l).width + gap);
   let along = -widths.reduce((a, b) => a + b, 0) / 2;
   [...text].forEach((letter, i) => {
@@ -133,7 +133,7 @@ function fit(c: Ctx, text: string, font: (size: number) => string, size: number,
   if (wide > width) c.font = font((size * width) / wide);
 }
 
-function ground(c: Ctx, p: Palette, paper: Image, { top, bottom }: Reach) {
+export function ground(c: Ctx, p: Palette, paper: Image, { top, bottom }: Reach) {
   if (p.paper) c.drawImage(paper, 0, top, SHEET.w, bottom - top);
   const g = c.createRadialGradient(C.x, C.y - 200, 300, C.x, C.y + 200, 2700);
   p.ground.forEach((color, i) => g.addColorStop(i / 2, color));
@@ -156,7 +156,7 @@ function ground(c: Ctx, p: Palette, paper: Image, { top, bottom }: Reach) {
   c.fillRect(0, top, SHEET.w, bottom - top);
 }
 /** Faint engravings behind the watch and the double line around everything. */
-function engraving(c: Ctx, p: Palette, { top, bottom }: Reach) {
+export function engraving(c: Ctx, p: Palette, { top, bottom }: Reach) {
   c.save();
   c.strokeStyle = c.fillStyle = p.line;
   c.lineWidth = 3;
@@ -216,7 +216,7 @@ function engraving(c: Ctx, p: Palette, { top, bottom }: Reach) {
   for (const x of [84, SHEET.w - 84]) for (const y of [C.y]) spark(c, x, y, 120, 30);
   c.restore();
 }
-function chain(c: Ctx) {
+export function chain(c: Ctx) {
   const links = (from: [number, number], low: [number, number], to: [number, number]) => {
     const spot = (t: number) => [0, 1].map((i) => (1 - t) ** 2 * from[i] + 2 * t * (1 - t) * low[i] + t * t * to[i]);
     let [x, y] = from, n = 0;
@@ -245,7 +245,8 @@ function chain(c: Ctx) {
   links([136, 560], [820, 640], [1500 - 62, top - 20]);
   links([SHEET.w - 136, 560], [2180, 640], [1500 + 62, top - 20]);
 }
-function watchCase(c: Ctx, hour: number | null) {
+/** The body of the watch: shadow, crown, serrated edge and the gold around the dial. */
+export function crown(c: Ctx) {
   c.save();
   c.shadowColor = "#000000d0";
   c.shadowBlur = (150 * c.canvas.width) / SHEET.w;
@@ -272,13 +273,16 @@ function watchCase(c: Ctx, hour: number | null) {
   c.fillStyle = "#4a2c0a80";
   for (let x = 1446; x < 1560; x += 14) c.fillRect(x, top - 58, 4, 36);
 
-  // Serrated edge, brushed hour ring and the two gold rims.
+  // Serrated edge and its gold rim.
   for (let i = 0; i < 240; i++) at(c, i * 1.5, DIAL.edge, () => {
     c.fillStyle = i % 2 ? "#bf9c61" : "#6a4719";
     c.fillRect(-9, -9, 15, 20);
   });
   band(c, DIAL.hours, DIAL.edge, metal(c));
   band(c, DIAL.hours + 15, DIAL.hours + 24, "#3d240855");
+}
+function watchCase(c: Ctx, hour: number | null) {
+  crown(c);
   const steel = c.createConicGradient(0.5, C.x, C.y), tones = ["#1c070d", "#5b2130", "#250a12", "#431622", "#170509", "#6d2c3b", "#210910", "#3b121d"];
   [...tones, tones[0]].forEach((tone, i) => steel.addColorStop(i / tones.length, tone));
   band(c, DIAL.mark, DIAL.hours, steel);
@@ -592,7 +596,7 @@ function names(c: Ctx, sky: Firmament, book: Catalogue, taken: Box[], tones = GI
   }
 }
 /** Glass over the sky and the shade of the rim. */
-function glass(c: Ctx) {
+export function glass(c: Ctx) {
   const shade = c.createRadialGradient(C.x, C.y, R * 0.86, C.x, C.y, R);
   shade.addColorStop(0, "#00000000");
   shade.addColorStop(1, "#0a0204cc");
@@ -612,7 +616,7 @@ function facts(sky: Firmament, book: Catalogue): [string, string][] {
     ["Planetas no céu", seen.length ? new Intl.ListFormat("pt-BR").format(seen) : "Nenhum"],
   ];
 }
-function caption(c: Ctx, p: Palette, words: Words, sky: Firmament, book: Catalogue) {
+export function caption(c: Ctx, p: Palette, words: Words, facts: [string, string][]) {
   c.textAlign = "center";
   c.textBaseline = "alphabetic";
   const gold = c.createLinearGradient(0, 3150, 0, 3310);
@@ -646,7 +650,7 @@ function caption(c: Ctx, p: Palette, words: Words, sky: Firmament, book: Catalog
   spaced(c, words.when.toUpperCase(), 1500, y + 104, 7);
   c.font = `600 56px ${TEXT}`;
   c.fillText(`${words.where} (${words.coordinates})`, 1500, y + 176);
-  facts(sky, book).forEach(([label, value], i) => {
+  facts.forEach(([label, value], i) => {
     const x = 1500 + (i - 1) * 720;
     c.fillStyle = p.line;
     c.font = `700 32px ${CAPS}`;
@@ -657,7 +661,7 @@ function caption(c: Ctx, p: Palette, words: Words, sky: Firmament, book: Catalog
   });
 }
 /** Gold in the air, outside the sky so it is never taken for a star. */
-function sparkle(c: Ctx, p: Palette, { top, bottom }: Reach) {
+export function sparkle(c: Ctx, p: Palette, { top, bottom }: Reach) {
   const roll = dice(29);
   c.save();
   if (!p.paper) c.globalCompositeOperation = "lighter";
@@ -839,7 +843,7 @@ function watchModel(c: Ctx, sky: Firmament, words: Words, palette: Palette, { bo
   glass(c);
   c.restore();
   band(c, R - 5, DIAL.rim, metal(c, 1.4));
-  caption(c, palette, words, sky, book);
+  caption(c, palette, words, facts(sky, book));
 }
 /** Covers the whole sheet with the name of the house, on the slant. It is part of the pixels of every preview. */
 function watermark(c: Ctx, p: Palette) {
@@ -865,15 +869,18 @@ function watermark(c: Ctx, p: Palette) {
   }
   c.restore();
 }
-/** Draws a frame. A preview always carries the watermark. */
-export function paint(width: number, height: number, model: Model, sky: Firmament, words: Words, palette: Palette, material: Material, preview: boolean): Canvas {
-  const c = sheet(width, height), { book, milky } = material, scale = width / SHEET.w, spare = height / scale - SHEET.h;
+/** The sky over a place, in one of its models. */
+export function skyModel(c: Ctx, model: Model, sky: Firmament, words: Words, palette: Palette, material: Material, reach: Reach) {
+  if (model === "watch") watchModel(c, sky, words, palette, material, reach);
+  else (model === "line" ? lineModel : atlasModel)(c, sky, material.book, words, palette, material.milky, reach);
+}
+/** Draws one sheet. A preview always carries the watermark. */
+export function paint(width: number, height: number, palette: Palette, preview: boolean, art: (c: Ctx, reach: Reach) => void): Canvas {
+  const c = sheet(width, height), scale = width / SHEET.w, spare = height / scale - SHEET.h;
   if (spare < 0) throw new Error("The sheet is too short for the art");
-  const reach = { top: -spare / 2, bottom: SHEET.h + spare / 2 };
   c.scale(scale, scale);
   c.translate(0, spare / 2);
-  if (model === "watch") watchModel(c, sky, words, palette, material, reach);
-  else (model === "line" ? lineModel : atlasModel)(c, sky, book, words, palette, milky, reach);
+  art(c, { top: -spare / 2, bottom: SHEET.h + spare / 2 });
   if (preview) watermark(c, palette);
   return c.canvas;
 }

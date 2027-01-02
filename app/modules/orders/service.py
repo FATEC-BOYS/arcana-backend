@@ -1,6 +1,7 @@
 import hmac
 
 from fastapi import HTTPException
+from pydantic import TypeAdapter
 from sqlalchemy import delete, exists, select
 from sqlalchemy.orm import Session
 
@@ -11,10 +12,17 @@ from app.core.tally import add
 from app.db.models import Mail, Order, User, now, uid
 from app.modules.orders.pix import pix_code
 from app.modules.orders.schemas import NewOrder, Ticket
-from app.modules.sky.schemas import Recipe
+from app.modules.sky.schemas import Natal, Recipe
 from app.modules.sky.service import FILES, draw_print
 
 MAIL_LIFE = 3 * 86400
+
+
+RECIPE: TypeAdapter[Recipe] = TypeAdapter(Recipe)
+
+
+def _called(recipe: Recipe) -> str:
+    return "mapa natal" if isinstance(recipe, Natal) else "quadro do céu"
 
 
 def _money(cents: int) -> str:
@@ -168,7 +176,7 @@ def create_order(db: Session, body: NewOrder) -> Order:
     _mail(
         db, settings.seller_email,
         f"Pedido {order.number}, {price}" + (": espera sua aprovação" if held else ""),
-        f"Pedido {order.number} aberto: {price}, para {order.email}.\n"
+        f"Pedido {order.number} aberto, {_called(body.recipe)}: {price}, para {order.email}.\n"
         f"Identificador do Pix: {_pix_id(order)}\n\n"
         + (
             "Este e-mail já teve um pedido devolvido. O Pix só aparece para a pessoa "
@@ -179,7 +187,7 @@ def create_order(db: Session, body: NewOrder) -> Order:
         + _link("liberar", order, seller_key),
     )
     _mail(
-        db, order.email, f"Seu quadro do céu, pedido {order.number}",
+        db, order.email, f"Seu {_called(body.recipe)}, pedido {order.number}",
         f"Este é o endereço do seu pedido {order.number}, de {price}:\n"
         + _link("pedido", order, buyer_key)
         + (
@@ -321,7 +329,7 @@ def _draw(db: Session, order: Order, file: str) -> bytes:
     """The clean picture leaves the server only after the payment was confirmed."""
     if order.status != "released":
         raise HTTPException(409, "order_not_released")
-    recipe = Recipe.model_validate(order.recipe)
+    recipe = RECIPE.validate_python(order.recipe)
     # The drawing takes a while: the connection goes back before it starts.
     db.close()
     return draw_print(recipe, FILES[file])
