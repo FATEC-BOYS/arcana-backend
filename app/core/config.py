@@ -69,6 +69,9 @@ class Settings(BaseSettings):
     # Nobody gets a clean or a large picture before paying, so the limit itself has a ceiling.
     preview_max_side: int = Field(default=1200, ge=400, le=1200)
     preview_attempt_limit: int = Field(default=300, ge=1, le=10000)
+    visit_attempt_limit: int = Field(default=300, ge=1, le=100000)
+    # Where a day starts in the numbers of the house.
+    report_timezone: str = "America/Sao_Paulo"
 
     @property
     def mail_sender(self) -> str | None:
@@ -109,7 +112,9 @@ class Settings(BaseSettings):
         ):
             raise ValueError("CAPTCHA requires a secret and explicit allowed hostnames")
         from ipaddress import ip_network
+        from zoneinfo import ZoneInfo
 
+        ZoneInfo(self.report_timezone)
         for cidr in self.trusted_proxy_cidrs:
             if ip_network(cidr, strict=True).prefixlen == 0:
                 raise ValueError("TRUSTED_PROXY_CIDRS must not trust all addresses")

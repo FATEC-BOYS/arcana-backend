@@ -6,6 +6,7 @@ from app.ai.guard import is_blocked
 from app.api.schemas import MessageOut
 from app.core.config import get_settings
 from app.core.security import require_user
+from app.core.tally import too_many
 from app.core.usage import reserve_usage
 from app.db.models import Event, Job, Message, User
 from app.db.session import get_session
@@ -72,7 +73,7 @@ def send(
         raise HTTPException(409, "A response is already being generated")
     count = db.scalar(select(func.count()).select_from(Message).where(Message.reading_id == row.id))
     if count >= get_settings().max_messages_per_reading:
-        raise HTTPException(429, "Conversation limit reached")
+        raise too_many(db, "conversation", "Conversation limit reached")
     reserve_usage(db, user.id, "message")
     message = Message(
         reading_id=row.id,
@@ -132,7 +133,7 @@ def retry_message(
         sum(job.attempts for job in jobs if job.message_id == message.id)
         >= get_settings().max_job_attempts
     ):
-        raise HTTPException(429, "Retry limit reached")
+        raise too_many(db, "retry:message", "Retry limit reached")
     reserve_usage(db, user.id, "message")
     message.status, message.error_code = "pending", None
     db.add(Job(reading_id=row.id, message_id=message.id))

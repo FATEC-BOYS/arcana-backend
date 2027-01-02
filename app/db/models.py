@@ -4,6 +4,7 @@ from uuid import uuid4
 from pgvector.sqlalchemy import Vector
 from sqlalchemy import (
     JSON,
+    BigInteger,
     Boolean,
     Float,
     ForeignKey,
@@ -101,6 +102,15 @@ class RateBucket(Base):
     key: Mapped[str] = mapped_column(String(64), primary_key=True)
     count: Mapped[int] = mapped_column(default=1)
     expires: Mapped[int]
+
+
+class Tally(Base):
+    """How many times something happened on a day. It never says with whom."""
+
+    __tablename__ = "daily_tallies"
+    day: Mapped[str] = mapped_column(String(10), primary_key=True)
+    name: Mapped[str] = mapped_column(String(160), primary_key=True)
+    count: Mapped[int] = mapped_column(BigInteger)
 
 
 class Reading(Base):

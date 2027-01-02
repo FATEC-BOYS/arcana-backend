@@ -35,6 +35,7 @@ Todos os recursos pessoais exigem Authorization: Bearer ACCESS_TOKEN.
 | /encounters/{card_id} | PUT words, o que a pessoa escreveu sobre a carta (até 280) |
 | /encounters/portrait | POST (202) retrato depois de todos os arcanos maiores |
 | /sky/preview | POST (público) a receita do quadro; devolve a prévia (WebP) com marca d'água |
+| /visits | POST (204, público) conta uma visita; o navegador chama uma vez por dia, sem dizer quem é |
 | /orders/offer | GET (público) available, price_cents e hours da venda do quadro do céu |
 | /orders | POST (público) email e recipe; devolve o pedido, o Pix e `key` |
 | /orders/open, /orders/paid | POST id e key de quem comprou: consulta e aviso de pagamento |

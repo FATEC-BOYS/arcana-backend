@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 from app.ai.guard import is_blocked
 from app.core.config import get_settings
 from app.core.rate_limit import private_key
+from app.core.tally import add
 from app.core.usage import reserve_usage
 from app.db.models import Encounter, Reading, User, now, uid
 from app.modules.cards.catalog import CARD_BY_ID, CARDS
@@ -126,6 +127,8 @@ def turn_card(db: Session, user: User, timezone: str, claim: str | None) -> None
         else draw_cards(missing, 1, allow_reversed=False)[0].card_id
     )
     db.add(Encounter(user_id=user.id, card_id=card_id, night=night))
+    db.flush()
+    add(db, {"new:encounter": 1})
     db.commit()
 
 

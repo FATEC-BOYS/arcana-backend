@@ -1,8 +1,8 @@
-from fastapi import HTTPException
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
+from app.core.tally import add, too_many
 from app.db.models import UsageBucket, User, now
 
 
@@ -20,12 +20,11 @@ def reserve_usage(db: Session, user_id: str, kind: str):
         "message": settings.daily_message_limit,
     }[kind]
     if bucket and bucket.count >= limit:
-        raise HTTPException(
-            429,
-            f"Daily {kind} limit reached",
-            headers={"Retry-After": str((day + 1) * 86400 - now())},
+        raise too_many(
+            db, f"daily:{kind}", f"Daily {kind} limit reached", (day + 1) * 86400 - now()
         )
     if bucket is None:
         bucket = UsageBucket(user_id=user_id, day=day, kind=kind, count=0)
         db.add(bucket)
     bucket.count += 1
+    add(db, {f"use:{kind}": 1})

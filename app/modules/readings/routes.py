@@ -10,6 +10,7 @@ from app.ai.guard import is_blocked
 from app.api.schemas import ReadingOut
 from app.core.config import get_settings
 from app.core.security import digest, require_user
+from app.core.tally import too_many
 from app.core.usage import reserve_usage
 from app.db.models import AuthSession, Event, Job, Reading, User, now
 from app.db.session import get_engine, get_session
@@ -61,7 +62,7 @@ def retry(reading_id: str, user: User = Depends(require_user), db: Session = Dep
         raise HTTPException(409, "This question cannot be interpreted; ask a different one")
     jobs = list(db.scalars(select(Job).where(Job.reading_id == row.id, Job.message_id.is_(None))))
     if sum(j.attempts for j in jobs) >= get_settings().max_job_attempts:
-        raise HTTPException(429, "Retry limit reached")
+        raise too_many(db, "retry:reading", "Retry limit reached")
     reserve_usage(db, user.id, "reading")
     row.status, row.error_code = "pending", None
     db.add(Job(reading_id=row.id))

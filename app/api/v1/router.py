@@ -12,6 +12,7 @@ from app.modules.readings.routes import router as readings
 from app.modules.sky.routes import router as sky
 from app.modules.spreads.routes import router as spreads
 from app.modules.users.routes import router as users
+from app.modules.visits.routes import router as visits
 
 router = APIRouter()
 for child, prefix, tag in [
@@ -27,5 +28,6 @@ for child, prefix, tag in [
     (encounters, "/encounters", "encounters"),
     (orders, "/orders", "orders"),
     (sky, "/sky", "sky"),
+    (visits, "/visits", "visits"),
 ]:
     router.include_router(child, prefix=prefix, tags=[tag])

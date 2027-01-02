@@ -2406,6 +2406,21 @@
           }
         }
       }
+    },
+    "/api/v1/visits": {
+      "post": {
+        "tags": [
+          "visits"
+        ],
+        "summary": "Visit",
+        "description": "One more visit today. The browser calls it once a day, and says nothing about the person.",
+        "operationId": "visit_api_v1_visits_post",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          }
+        }
+      }
     }
   },
   "components": {

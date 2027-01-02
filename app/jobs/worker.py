@@ -19,6 +19,7 @@ from app.ai.prompts.templates import PROMPT_VERSION
 from app.ai.providers.openai_provider import OpenAIProvider, ProviderFailure, ProviderUnavailable
 from app.core.config import get_settings
 from app.core.rate_limit import cleanup_expired
+from app.core.tally import add
 from app.db.models import Chunk, Event, GenerationRun, Job, KnowledgeDocument, Message, Reading, now
 from app.db.session import get_engine
 from app.jobs.mail_worker import process_one as process_mail
@@ -231,25 +232,32 @@ def process_one(provider_factory=OpenAIProvider) -> bool:
             )
         )
         settings = get_settings()
-        db.add(
-            GenerationRun(
-                reading_id=job.reading_id,
-                message_id=job.message_id,
-                model=provider.model if provider else settings.llm_model,
-                prompt_version=PROMPT_VERSION,
-                source_ids=[s["source_id"] for s in sources],
-                status="blocked" if is_blocked(error) else "failed" if error else "completed",
-                error_code=error,
-                input_tokens=getattr(provider, "input_tokens", 0),
-                output_tokens=getattr(provider, "output_tokens", 0),
-                embedding_model=getattr(provider, "embedding_model", None),
-                embedding_tokens=getattr(provider, "embedding_tokens", 0),
-                calls=getattr(provider, "calls", 0),
-                retrieval_mode=retrieval_mode,
-                duration_ms=(time.monotonic() - started) * 1000,
-                trace=trace.as_dict(),
-            )
+        run = GenerationRun(
+            reading_id=job.reading_id,
+            message_id=job.message_id,
+            model=provider.model if provider else settings.llm_model,
+            prompt_version=PROMPT_VERSION,
+            source_ids=[s["source_id"] for s in sources],
+            status="blocked" if is_blocked(error) else "failed" if error else "completed",
+            error_code=error,
+            input_tokens=getattr(provider, "input_tokens", 0),
+            output_tokens=getattr(provider, "output_tokens", 0),
+            embedding_model=getattr(provider, "embedding_model", None),
+            embedding_tokens=getattr(provider, "embedding_tokens", 0),
+            calls=getattr(provider, "calls", 0),
+            retrieval_mode=retrieval_mode,
+            duration_ms=(time.monotonic() - started) * 1000,
+            trace=trace.as_dict(),
         )
+        db.add(run)
+        db.flush()
+        add(db, {
+            f"ai:calls:{run.model}": run.calls,
+            f"ai:input:{run.model}": run.input_tokens,
+            f"ai:output:{run.model}": run.output_tokens,
+            f"ai:embedding:{run.embedding_model}": run.embedding_tokens,
+            f"ai:error:{error}": 1 if error else 0,
+        })
         db.commit()
     return True
 
