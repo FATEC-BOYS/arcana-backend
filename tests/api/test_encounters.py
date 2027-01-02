@@ -102,6 +102,27 @@ def test_visitor_has_one_card_until_the_server_says_the_night_ended(client, cloc
     assert ask(claim="x").status_code == 200
 
 
+def test_the_longest_night_of_the_year_has_one_card_too(client, clock):
+    """In New York the clocks go back on this night: it lasts twenty-five hours."""
+    zone = {"timezone": "America/New_York"}
+    clock.at = datetime(2026, 10, 31, 10, 1, tzinfo=UTC)
+    first = client.post(URL + "/visitor", json=zone).json()
+    assert first["next_night_at"] - clock() > 86400
+    clock.forward(hours=24, minutes=30)
+    again = client.post(URL + "/visitor", json={**zone, "claim": first["claim"]})
+    assert again.json() == first
+
+
+def test_the_diary_does_not_shorten_the_night_of_a_visitor(client, auth, clock):
+    clock.at = datetime(2026, 3, 11, 12, tzinfo=UTC)
+    card = client.post(URL + "/visitor", json=ZONE).json()
+    east = {"timezone": "Pacific/Kiritimati"}
+    turn(client, auth, claim=card["claim"], **east)
+    clock.forward(hours=5)
+    state = turn(client, auth, **east).json()
+    assert len(state["found"]) == 1 and state["next_night_at"] == card["next_night_at"]
+
+
 def test_cards_for_visitors_of_one_address_have_a_ceiling(client, clock, monkeypatch):
     monkeypatch.setattr(get_settings(), "visitor_card_attempt_limit", 1)
     kept = client.post(URL + "/visitor", json=ZONE).json()

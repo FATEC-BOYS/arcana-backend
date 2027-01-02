@@ -123,8 +123,10 @@ def visitor_card(db: Session, address: str, timezone: str, claim: str | None) ->
     if kept is None:
         check_bucket(db, "visitor-card", address, get_settings().visitor_card_attempt_limit)
         card = draw_cards(MAJOR_IDS, 1, allow_reversed=False)[0]
-        kept = card.card_id, current_night(timezone)[1]
-        claim = sign_claim(card.card_id, now() + CLAIM_SECONDS, kept[1])
+        ends = current_night(timezone)[1]
+        kept = card.card_id, ends
+        # The night when the clocks go back is longer than a day.
+        claim = sign_claim(card.card_id, max(now() + CLAIM_SECONDS, ends), ends)
     return {
         "card_id": kept[0], "name": CARD_BY_ID[kept[0]]["name"],
         "claim": claim, "next_night_at": kept[1],
@@ -133,7 +135,7 @@ def visitor_card(db: Session, address: str, timezone: str, claim: str | None) ->
 
 def turn_card(db: Session, user: User, timezone: str, claim: str | None) -> None:
     """Turns tonight's card; asking again in the same night keeps the same one."""
-    claimed = read_claim(claim)[0] if claim else None
+    claimed, claimed_ends = read_claim(claim) if claim else (None, 0)
     # Serializes turns of the same person, so two tabs cannot open two cards.
     db.scalar(select(User).where(User.id == user.id).with_for_update())
     night, ends = current_night(timezone)
@@ -144,11 +146,11 @@ def turn_card(db: Session, user: User, timezone: str, claim: str | None) -> None
     missing = [card_id for card_id in MAJOR_IDS if card_id not in known]
     if not missing:
         raise HTTPException(409, "Every major arcana has been found")
-    card_id = (
-        claimed
-        if claimed in missing
-        else draw_cards(missing, 1, allow_reversed=False)[0].card_id
-    )
+    if claimed in missing:
+        # The night began where the card was turned, and the diary does not shorten it.
+        card_id, ends = claimed, max(ends, claimed_ends)
+    else:
+        card_id = draw_cards(missing, 1, allow_reversed=False)[0].card_id
     db.add(Encounter(user_id=user.id, card_id=card_id, night=night, ends=ends))
     db.flush()
     add(db, {"new:encounter": 1})
