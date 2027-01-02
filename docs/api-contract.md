@@ -31,6 +31,15 @@ Todos os recursos pessoais exigem Authorization: Bearer ACCESS_TOKEN.
 | /encounters/visitor | POST carta real para quem não tem conta (público, nada é gravado) |
 | /encounters/{card_id} | PUT words, o que a pessoa escreveu sobre a carta (até 280) |
 | /encounters/portrait | POST (202) retrato depois de todos os arcanos maiores |
+| /orders/offer | GET (público) available, price_cents e hours da venda do quadro do céu |
+| /orders | POST (público) email e recipe; devolve o pedido, o Pix e `key` |
+| /orders/open, /orders/paid | POST id e key de quem comprou: consulta e aviso de pagamento |
+| /orders/review, /orders/release | POST id e a chave de quem vende: consulta e liberação |
+
+Pedidos não exigem conta. Sem PIX_KEY, PIX_NAME, PIX_CITY, ORDER_PRICE_CENTS, SELLER_EMAIL e e-mail
+configurado, `available` é falso e o POST responde 503 `sales_closed`. Estados: waiting, checking
+(a pessoa avisou que pagou, sem efeito na entrega) e released (quem vende conferiu o extrato).
+As duas chaves são diferentes e só circulam por e-mail e no fragmento do link.
 
 A carta sem nome: uma carta por noite, sem repetir. `timezone` (IANA) é obrigatório; a noite vira em
 NIGHT_ENDS_HOUR no horário local, e repetir o POST na mesma noite devolve a mesma carta. O visitante

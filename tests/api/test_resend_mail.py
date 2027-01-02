@@ -20,7 +20,7 @@ def test_resend_worker_delivers_and_deletes_outbox(client, auth, monkeypatch):
     ).status_code == 202
     with Session(get_engine()) as db:
         row = db.scalar(select(Mail))
-        expected_key = "arcana-recovery/" + row.id
+        expected_key = "arcana-mail/" + row.id
 
     def send(url, **kwargs):
         assert url == "https://api.resend.com/emails"

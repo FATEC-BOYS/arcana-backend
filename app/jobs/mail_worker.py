@@ -14,39 +14,47 @@ from app.core.config import get_settings
 from app.db.models import Mail, now
 from app.db.session import get_engine
 
+RETRY_SECONDS, MAX_RETRY_SECONDS = 30, 3600
+
 
 def process_one():
     settings = get_settings()
-    if not settings.password_recovery_configured:
+    if not settings.mail_configured:
         return False
     if settings.mail_transport == "resend" and not settings.resend_api_key:
         return False
     with Session(get_engine()) as db:
         row = db.scalar(
-            select(Mail).order_by(Mail.created_at).with_for_update(skip_locked=True).limit(1)
+            select(Mail).where(Mail.due <= now()).order_by(Mail.created_at)
+            .with_for_update(skip_locked=True).limit(1)
         )
         if not row:
             return False
-        if row.created_at < now() - 1800 or row.attempts >= 3:
+        if row.expires <= now():
             db.delete(row)
             db.commit()
             return True
         message = EmailMessage()
         message["From"], message["To"] = settings.mail_sender, row.recipient
-        message["Subject"] = "Redefinir senha — Arcana"
+        message["Subject"] = row.subject
+        if row.reply_to:
+            message["Reply-To"] = row.reply_to
         message.set_content(row.body)
         row.attempts += 1
+        # Waits longer after each failure, and never holds the mail behind it.
+        row.due = now() + min(RETRY_SECONDS * 4 ** (row.attempts - 1), MAX_RETRY_SECONDS)
         try:
             if settings.mail_transport == "resend":
                 response = httpx.post(
                     "https://api.resend.com/emails",
                     headers={
                         "Authorization": "Bearer " + settings.resend_api_key.get_secret_value(),
-                        "Idempotency-Key": "arcana-recovery/" + row.id,
+                        "Idempotency-Key": "arcana-mail/" + row.id,
                     },
                     json={
                         "from": settings.mail_sender, "to": [row.recipient],
                         "subject": str(message["Subject"]), "text": row.body,
+                        **({"reply_to": row.reply_to} if row.reply_to else {}),
                     },
                     timeout=15,
                 )

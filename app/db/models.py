@@ -1,4 +1,5 @@
 from datetime import UTC, datetime
+from secrets import token_urlsafe
 from uuid import uuid4
 
 from pgvector.sqlalchemy import Vector
@@ -26,6 +27,10 @@ def uid():
 
 def now():
     return int(datetime.now(UTC).timestamp())
+
+
+def secret_key():
+    return token_urlsafe(32)
 
 
 class User(Base):
@@ -58,11 +63,32 @@ class ResetToken(Base):
 class Mail(Base):
     __tablename__ = "mail_outbox"
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=uid)
-    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    # None for an order, which needs no account.
+    user_id: Mapped[str | None] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
     recipient: Mapped[str] = mapped_column(String(254))
+    subject: Mapped[str] = mapped_column(String(200))
     body: Mapped[str] = mapped_column(Text)
+    reply_to: Mapped[str | None] = mapped_column(String(254))
     attempts: Mapped[int] = mapped_column(default=0)
+    due: Mapped[int] = mapped_column(default=0)
+    expires: Mapped[int]
     created_at: Mapped[int] = mapped_column(default=now)
+
+
+class Order(Base):
+    """A sky frame sold by Pix. The number is the one that people see."""
+
+    __tablename__ = "orders"
+    number: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    id: Mapped[str] = mapped_column(String(36), unique=True, default=uid)
+    key: Mapped[str] = mapped_column(String(64), default=secret_key)
+    release_key: Mapped[str] = mapped_column(String(64), default=secret_key)
+    email: Mapped[str] = mapped_column(String(254))
+    recipe: Mapped[dict] = mapped_column(JSON)
+    price_cents: Mapped[int]
+    status: Mapped[str] = mapped_column(String(20), default="waiting")
+    created_at: Mapped[int] = mapped_column(default=now)
+    released_at: Mapped[int | None]
 
 
 class RateBucket(Base):

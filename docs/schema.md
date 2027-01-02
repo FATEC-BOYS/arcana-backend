@@ -1,6 +1,6 @@
 # Modelo de dados — Arcana
 
-16 entidades. Esquema definido em app/db/models.py, aplicado pelas migrações Alembic.
+17 entidades. Esquema definido em app/db/models.py, aplicado pelas migrações Alembic.
 
 ```mermaid
 erDiagram
@@ -27,7 +27,9 @@ Chunk tem documento obrigatório e posição única. Versões antigas mantêm se
 vetores; apenas a versão ativa participa da busca. A ingestão rejeita mudanças na mesma
 versão. Citações históricas continuam armazenadas com seu texto na interpretação.
 
-AuthSession, ResetToken, Mail e RateBucket completam as 16 entidades de infraestrutura.
+AuthSession, ResetToken, Mail e RateBucket completam as entidades de infraestrutura.
+Order é a venda de um quadro do céu, sem vínculo com conta: e-mail, receita do quadro, preço da hora
+da compra e duas chaves. Pedidos em waiting são apagados depois de ORDER_ABANDONED_DAYS.
 Cartas permanecem no catálogo em código e são copiadas no snapshot da tiragem.
 
 Encounter tem chave usuário/carta e uma linha por noite (única): a carta sem nome. `words` é o que

@@ -5,7 +5,7 @@ Monólito modular com API, worker de geração e worker SMTP opcional em process
 
 ## Dados e cálculos
 
-15 tabelas: users, auth_sessions, reset_tokens, mail_outbox, rate_buckets, readings,
+17 tabelas: users, encounters, orders, auth_sessions, reset_tokens, mail_outbox, rate_buckets, readings,
 birth_charts, messages, journal_entries, jobs, reading_events, knowledge_documents, knowledge_chunks, generation_runs, usage_buckets.
 Chaves estrangeiras em cascata removem o conteúdo pessoal ao excluir a conta.
 O acervo global é independente. Cálculos natais são snapshots, identificados por versão.

@@ -22,6 +22,7 @@ from app.core.rate_limit import cleanup_expired
 from app.db.models import Chunk, Event, GenerationRun, Job, KnowledgeDocument, Message, Reading, now
 from app.db.session import get_engine
 from app.jobs.mail_worker import process_one as process_mail
+from app.modules.orders.service import forget_abandoned
 from app.rag.evidence import evidence_tags
 from app.rag.retrieval import retrieve
 
@@ -270,6 +271,7 @@ def main():
             try:
                 with Session(get_engine()) as db:
                     cleanup_expired(db)
+                    forget_abandoned(db)
             except SQLAlchemyError:
                 logging.warning("rate_bucket_cleanup_unavailable")
         mailed = False

@@ -1,0 +1,136 @@
+import re
+
+import httpx
+import pytest
+from pydantic import SecretStr
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.core.config import get_settings
+from app.db.models import Mail, Order, now
+from app.db.session import get_engine
+from app.jobs.mail_worker import process_one
+from app.modules.orders.pix import crc16, pix_code
+from app.modules.orders.service import forget_abandoned
+
+RECIPE = {
+    "model": "watch", "palette": "wine", "date": "2019-07-13", "time": "20:30", "second": False,
+    "place": {"label": "Santo André, SP", "latitude": -23.66, "longitude": -46.53,
+              "timezone": "America/Sao_Paulo"},
+    "title": "O céu do nosso sim", "names": "Marina e Tomás",
+}
+ORDER = {"email": "Marina@example.com", "recipe": RECIPE}
+
+
+@pytest.fixture
+def shop(client, monkeypatch):
+    settings = get_settings()
+    for name, value in {
+        "mail_transport": "resend", "mail_from": "Arcana <noreply@example.com>",
+        "resend_api_key": SecretStr("synthetic-key"), "resend_delivery_ready": True,
+        "pix_key": "123e4567-e12b-12d1-a456-426655440000", "pix_name": "Estúdio de Teste",
+        "pix_city": "São Paulo", "order_price_cents": 1490, "seller_email": "seller@example.com",
+    }.items():
+        monkeypatch.setattr(settings, name, value)
+    return client
+
+
+def mails():
+    with Session(get_engine()) as db:
+        return [(m.recipient, m.subject, m.body) for m in db.scalars(select(Mail))]
+
+
+def ticket(body):
+    order_id, key = re.search(r"#(\S+?)\.(\S+)", body).groups()
+    return {"id": order_id, "key": key}
+
+
+def test_pix_code_matches_the_example_of_the_central_bank():
+    assert pix_code("123e4567-e12b-12d1-a456-426655440000", "Fulano de Tal", "BRASILIA", "***") == (
+        "00020126580014br.gov.bcb.pix0136123e4567-e12b-12d1-a456-426655440000"
+        "5204000053039865802BR5913Fulano de Tal6008BRASILIA62070503***63041D3D"
+    )
+
+
+def test_sale_stays_closed_without_settings(client):
+    assert client.get("/api/v1/orders/offer").json()["available"] is False
+    refused = client.post("/api/v1/orders", json=ORDER)
+    assert (refused.status_code, refused.json()["detail"]) == (503, "sales_closed")
+
+
+def test_order_is_released_only_by_the_seller(shop):
+    assert shop.get("/api/v1/orders/offer").json() == {
+        "available": True, "price_cents": 1490, "hours": 24
+    }
+    created = shop.post("/api/v1/orders", json=ORDER)
+    assert created.status_code == 201, created.text
+    order = created.json()
+    code = order["pix"]["code"]
+    assert "540514.90" in code and "Estudio de Teste" in code and "Sao Paulo" in code
+    assert f"ARCANA{order['number']}" in code and crc16(code[:-4]) == code[-4:]
+    assert order["pix"]["receiver"] == "Estúdio de Teste"
+    assert order["recipe"] == RECIPE and order["status"] == "waiting"
+
+    to_seller, to_buyer = (next(m for m in mails() if m[0] == who)
+                           for who in ("seller@example.com", "marina@example.com"))
+    buyer, seller = ticket(to_buyer[2]), ticket(to_seller[2])
+    assert buyer == {"id": order["id"], "key": order["key"]} and seller["key"] != buyer["key"]
+    assert "release_key" not in order and seller["key"] not in created.text
+
+    for _ in range(2):
+        assert shop.post("/api/v1/orders/paid", json=buyer).json()["status"] == "checking"
+    assert len(mails()) == 3
+    # The link of the buyer does not open the door of the seller.
+    assert shop.post("/api/v1/orders/release", json=buyer).status_code == 404
+    assert shop.post("/api/v1/orders/open", json=buyer).json()["status"] == "checking"
+    assert shop.post("/api/v1/orders/review", json=seller).json()["pix_id"] in code
+    for _ in range(2):
+        assert shop.post("/api/v1/orders/release", json=seller).json()["status"] == "released"
+    assert len(mails()) == 4
+    opened = shop.post("/api/v1/orders/open", json=buyer).json()
+    assert opened["status"] == "released" and opened["pix"] is None
+    assert shop.post("/api/v1/orders/paid", json=buyer).json()["status"] == "released"
+
+
+def test_order_refuses_what_cannot_be_drawn(shop):
+    for change in ({"time": "25:00"}, {"palette": "../x"}, {"date": "2019-02-30"}, {"more": 1}):
+        body = {**ORDER, "recipe": {**RECIPE, **change}}
+        assert shop.post("/api/v1/orders", json=body).status_code == 422
+    assert mails() == []
+
+
+def test_mail_of_an_order_survives_an_outage(shop, monkeypatch):
+    shop.post("/api/v1/orders", json=ORDER)
+    sent = []
+
+    def send(url, **kwargs):
+        sent.append(kwargs["json"])
+        status = 500 if len(sent) == 1 else 200
+        return httpx.Response(status, request=httpx.Request("POST", url), json={})
+
+    monkeypatch.setattr("app.jobs.mail_worker.httpx.post", send)
+    assert process_one() and process_one()
+    # The one that failed waits for its turn instead of holding the other.
+    assert not process_one()
+    assert {m["to"][0] for m in sent} == {"seller@example.com", "marina@example.com"}
+    assert all(m["reply_to"] == "seller@example.com" for m in sent)
+    with Session(get_engine()) as db:
+        db.scalar(select(Mail)).due = 0
+        db.commit()
+    assert process_one()
+    assert mails() == []
+
+
+def test_abandoned_orders_are_forgotten(shop):
+    first = shop.post("/api/v1/orders", json=ORDER).json()
+    second = shop.post("/api/v1/orders", json=ORDER).json()
+    shop.post("/api/v1/orders/paid", json={"id": second["id"], "key": second["key"]})
+    with Session(get_engine()) as db:
+        for order in db.scalars(select(Order)):
+            order.created_at = now() - 31 * 86400
+        db.commit()
+        forget_abandoned(db)
+        assert [o.number for o in db.scalars(select(Order))] == [second["number"]]
+    assert shop.post(
+        "/api/v1/orders/open", json={"id": first["id"], "key": first["key"]}
+    ).status_code == 404

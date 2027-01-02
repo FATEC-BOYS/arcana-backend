@@ -71,10 +71,10 @@ def client_ip(request: Request) -> str:
         return peer
 
 
-def _check_bucket(db: Session, namespace: str, subject: str, limit: int) -> None:
+def check_bucket(db: Session, namespace: str, subject: str, limit: int) -> None:
     window = get_settings().auth_window_seconds
     if not take(db, private_key(namespace, subject), limit, now() + window):
-        raise HTTPException(429, "Too many authentication attempts", headers={"Retry-After": str(window)})
+        raise HTTPException(429, "Too many attempts", headers={"Retry-After": str(window)})
 
 
 def auth_rate_limit(request: Request, db: Session = Depends(get_session)):
@@ -84,11 +84,11 @@ def auth_rate_limit(request: Request, db: Session = Depends(get_session)):
         settings.auth_session_attempt_limit
         if scope in {"refresh", "logout"} else settings.auth_attempt_limit
     )
-    _check_bucket(db, f"auth:peer:{scope}", client_ip(request), limit)
+    check_bucket(db, f"auth:peer:{scope}", client_ip(request), limit)
 
 
 def auth_account_limit(db: Session, scope: str, email: str) -> None:
     # Called after CAPTCHA, so anonymous requests without a verified challenge
     # cannot exhaust someone else's account bucket.
-    _check_bucket(db, f"auth:account:{scope}", email.strip().lower(),
+    check_bucket(db, f"auth:account:{scope}", email.strip().lower(),
                   get_settings().auth_account_attempt_limit)

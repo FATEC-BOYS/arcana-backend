@@ -50,16 +50,36 @@ class Settings(BaseSettings):
     smtp_username: str | None = None
     smtp_password: SecretStr | None = None
     smtp_from: str | None = None
+    # Sale of the sky frame. It stays closed until every value below and the mail are set.
+    pix_key: str | None = Field(default=None, max_length=77)
+    pix_name: str | None = None
+    pix_city: str | None = None
+    order_price_cents: int | None = Field(default=None, ge=1, le=10_000_000)
+    seller_email: str | None = None
+    # Longest wait for the payment to be checked by hand.
+    order_hours: int = Field(default=24, ge=1, le=168)
+    order_abandoned_days: int = Field(default=30, ge=1, le=365)
 
     @property
     def mail_sender(self) -> str | None:
         return self.mail_from or self.smtp_from
 
     @property
-    def password_recovery_configured(self) -> bool:
+    def mail_configured(self) -> bool:
         if self.mail_transport == "resend":
             return bool(self.mail_sender and self.resend_delivery_ready)
         return bool(self.mail_sender and self.smtp_host)
+
+    @property
+    def password_recovery_configured(self) -> bool:
+        return self.mail_configured
+
+    @property
+    def sales_open(self) -> bool:
+        return bool(
+            self.pix_key and self.pix_name and self.pix_city and self.order_price_cents
+            and self.seller_email and self.mail_configured
+        )
 
     @property
     def ai_configured(self) -> bool:

@@ -127,6 +127,8 @@ def forgot(body: Forgot, db: Session = Depends(get_session)):
             Mail(
                 user_id=user.id,
                 recipient=user.email,
+                subject="Redefinir senha — Arcana",
+                expires=now() + 1800,
                 body="Redefina sua senha Arcana (válido por 30 minutos): " + link,
             )
         )

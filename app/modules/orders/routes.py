@@ -1,0 +1,62 @@
+from fastapi import APIRouter, Depends, HTTPException, Request
+from sqlalchemy.orm import Session
+
+from app.core.captcha import verify_captcha
+from app.core.config import get_settings
+from app.core.security import check_bucket, client_ip
+from app.db.session import get_session
+from app.modules.orders.schemas import CreatedOut, NewOrder, OfferOut, OrderOut, ReviewOut, Ticket
+from app.modules.orders.service import (
+    claim_payment,
+    create_order,
+    offer_view,
+    open_order,
+    order_view,
+    release_order,
+    review_order,
+    review_view,
+)
+
+router = APIRouter()
+
+
+def visits(request: Request, db: Session = Depends(get_session)):
+    check_bucket(db, "order:visit", client_ip(request), get_settings().auth_session_attempt_limit)
+
+
+@router.get("/offer", response_model=OfferOut)
+def offer():
+    return offer_view()
+
+
+@router.post("", status_code=201, response_model=CreatedOut)
+def create(body: NewOrder, request: Request, db: Session = Depends(get_session)):
+    settings = get_settings()
+    if not settings.sales_open:
+        raise HTTPException(503, "sales_closed")
+    check_bucket(db, "order:peer", client_ip(request), settings.auth_attempt_limit)
+    verify_captcha(body.captcha_token, "order")
+    # After the challenge, so that nobody fills the mailbox of someone else.
+    check_bucket(db, "order:email", str(body.email).lower(), settings.auth_account_attempt_limit)
+    order = create_order(db, body)
+    return {**order_view(order), "key": order.key}
+
+
+@router.post("/open", response_model=OrderOut, dependencies=[Depends(visits)])
+def opened(ticket: Ticket, db: Session = Depends(get_session)):
+    return order_view(open_order(db, ticket))
+
+
+@router.post("/paid", response_model=OrderOut, dependencies=[Depends(visits)])
+def paid(ticket: Ticket, db: Session = Depends(get_session)):
+    return order_view(claim_payment(db, ticket))
+
+
+@router.post("/review", response_model=ReviewOut, dependencies=[Depends(visits)])
+def review(ticket: Ticket, db: Session = Depends(get_session)):
+    return review_view(review_order(db, ticket))
+
+
+@router.post("/release", response_model=ReviewOut, dependencies=[Depends(visits)])
+def release(ticket: Ticket, db: Session = Depends(get_session)):
+    return review_view(release_order(db, ticket))
