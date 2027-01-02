@@ -38,10 +38,10 @@ def issue_session(db: Session, user_id: str, existing: AuthSession | None = None
     }
 
 
-def require_user(
+def require_session(
     credentials: HTTPAuthorizationCredentials | None = Depends(bearer),
     db: Session = Depends(get_session),
-) -> User:
+) -> AuthSession:
     if credentials is None:
         raise HTTPException(401, "Authentication required", headers={"WWW-Authenticate": "Bearer"})
     row = db.scalar(
@@ -50,7 +50,15 @@ def require_user(
             AuthSession.access_expires > now(),
         )
     )
-    user = db.get(User, row.user_id) if row else None
+    if row is None:
+        raise HTTPException(401, "Session expired", headers={"WWW-Authenticate": "Bearer"})
+    return row
+
+
+def require_user(
+    row: AuthSession = Depends(require_session), db: Session = Depends(get_session)
+) -> User:
+    user = db.get(User, row.user_id)
     if user is None:
         raise HTTPException(401, "Session expired", headers={"WWW-Authenticate": "Bearer"})
     return user

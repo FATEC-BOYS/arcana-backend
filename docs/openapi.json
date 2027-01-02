@@ -2421,10 +2421,296 @@
           }
         }
       }
+    },
+    "/api/v1/care": {
+      "post": {
+        "tags": [
+          "care"
+        ],
+        "summary": "Care",
+        "description": "The question is read once and never stored.",
+        "operationId": "care_api_v1_care_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Question"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CareOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/access": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Access",
+        "operationId": "access_api_v1_admin_access_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccessOut"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/factor": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Factor",
+        "operationId": "factor_api_v1_admin_factor_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Password"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvitationOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/factor/confirm": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Confirm",
+        "operationId": "confirm_api_v1_admin_factor_confirm_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Code"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecoveryOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/enter": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Entered",
+        "operationId": "entered_api_v1_admin_enter_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Code"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccessOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/leave": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Left",
+        "operationId": "left_api_v1_admin_leave_post",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/orders": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Orders",
+        "operationId": "orders_api_v1_admin_orders_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrdersOut"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
     }
   },
   "components": {
     "schemas": {
+      "AccessOut": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "setup",
+              "code",
+              "open"
+            ],
+            "title": "Status"
+          },
+          "until": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Until"
+          },
+          "recovery_left": {
+            "type": "integer",
+            "title": "Recovery Left"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "until",
+          "recovery_left"
+        ],
+        "title": "AccessOut"
+      },
       "BirthInput": {
         "properties": {
           "birth_date": {
@@ -2557,6 +2843,41 @@
           "question"
         ],
         "title": "CardOut"
+      },
+      "CareOut": {
+        "properties": {
+          "code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Code"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code"
+        ],
+        "title": "CareOut"
+      },
+      "Code": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 6,
+            "title": "Code"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code"
+        ],
+        "title": "Code"
       },
       "Confirm": {
         "properties": {
@@ -2864,6 +3185,24 @@
         },
         "type": "object",
         "title": "HTTPValidationError"
+      },
+      "InvitationOut": {
+        "properties": {
+          "secret": {
+            "type": "string",
+            "title": "Secret"
+          },
+          "uri": {
+            "type": "string",
+            "title": "Uri"
+          }
+        },
+        "type": "object",
+        "required": [
+          "secret",
+          "uri"
+        ],
+        "title": "InvitationOut"
       },
       "JournalInput": {
         "properties": {
@@ -3178,6 +3517,30 @@
         ],
         "title": "OrderOut"
       },
+      "OrdersOut": {
+        "properties": {
+          "totals": {
+            "items": {
+              "$ref": "#/components/schemas/TotalOut"
+            },
+            "type": "array",
+            "title": "Totals"
+          },
+          "orders": {
+            "items": {
+              "$ref": "#/components/schemas/ReviewOut"
+            },
+            "type": "array",
+            "title": "Orders"
+          }
+        },
+        "type": "object",
+        "required": [
+          "totals",
+          "orders"
+        ],
+        "title": "OrdersOut"
+      },
       "OwnOrderOut": {
         "properties": {
           "id": {
@@ -3238,6 +3601,21 @@
         ],
         "title": "OwnOrdersOut",
         "description": "Without the confirmation the list is empty, even when there are orders."
+      },
+      "Password": {
+        "properties": {
+          "password": {
+            "type": "string",
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Password"
+          }
+        },
+        "type": "object",
+        "required": [
+          "password"
+        ],
+        "title": "Password"
       },
       "PixOut": {
         "properties": {
@@ -3309,6 +3687,21 @@
           "name"
         ],
         "title": "ProfileUpdate"
+      },
+      "Question": {
+        "properties": {
+          "question": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Question"
+          }
+        },
+        "type": "object",
+        "required": [
+          "question"
+        ],
+        "title": "Question"
       },
       "ReadingOut": {
         "properties": {
@@ -3466,6 +3859,22 @@
         ],
         "title": "Recipe",
         "description": "What the person chose: enough to draw the same frame again."
+      },
+      "RecoveryOut": {
+        "properties": {
+          "codes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Codes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "codes"
+        ],
+        "title": "RecoveryOut"
       },
       "Refresh": {
         "properties": {
@@ -3666,6 +4075,29 @@
           "expires_in"
         ],
         "title": "TokenOut"
+      },
+      "TotalOut": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          },
+          "cents": {
+            "type": "integer",
+            "title": "Cents"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "count",
+          "cents"
+        ],
+        "title": "TotalOut"
       },
       "Turn": {
         "properties": {

@@ -48,6 +48,32 @@ class AuthSession(Base):
     refresh_hash: Mapped[str] = mapped_column(String(64), unique=True)
     access_expires: Mapped[int]
     refresh_expires: Mapped[int]
+    # Until then this session may see the administration. Only a code of the second factor sets it.
+    admin_until: Mapped[int | None]
+
+
+class SecondFactor(Base):
+    """The phone of who runs the house. Its secret is made by the server and never stored."""
+
+    __tablename__ = "second_factors"
+    user_id: Mapped[str] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
+    )
+    # Each new phone is another turn of the same factor.
+    turn: Mapped[int]
+    last_step: Mapped[int] = mapped_column(BigInteger, default=0)
+    recovery: Mapped[list] = mapped_column(JSON)
+    confirmed_at: Mapped[int | None]
+
+
+class AdminEntry(Base):
+    """Who entered the administration and what was seen. It stays when the account is deleted."""
+
+    __tablename__ = "admin_entries"
+    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    user_id: Mapped[str] = mapped_column(String(36))
+    action: Mapped[str] = mapped_column(String(40))
+    at: Mapped[int] = mapped_column(default=now, index=True)
 
 
 class ResetToken(Base):
