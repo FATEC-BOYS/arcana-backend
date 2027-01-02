@@ -1,7 +1,7 @@
 import hmac
 
 from fastapi import HTTPException
-from sqlalchemy import delete, select
+from sqlalchemy import delete, exists, select
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
@@ -48,6 +48,11 @@ def _find(db: Session, ticket: Ticket, lock: bool = False, seller: bool = False)
     return order
 
 
+def _require(order: Order, *statuses: str) -> None:
+    if order.status not in statuses:
+        raise HTTPException(409, f"order_{order.status}")
+
+
 def offer_view() -> dict:
     settings = get_settings()
     return {
@@ -92,10 +97,20 @@ def review_view(order: Order) -> dict:
     }
 
 
+def _had_refund(db: Session, email: str) -> bool:
+    return db.scalar(
+        select(exists().where(Order.email == email, Order.status == "refunded"))
+    )
+
+
 def create_order(db: Session, body: NewOrder) -> Order:
+    """Whoever already had money back waits for the seller before seeing the Pix."""
     settings = get_settings()
+    email = str(body.email).lower()
+    held = _had_refund(db, email)
     order = Order(
-        email=str(body.email).lower(),
+        email=email,
+        status="held" if held else "waiting",
         recipe=body.recipe.model_dump(mode="json"),
         price_cents=settings.order_price_cents,
     )
@@ -103,17 +118,30 @@ def create_order(db: Session, body: NewOrder) -> Order:
     db.flush()
     price = _money(order.price_cents)
     _mail(
-        db, settings.seller_email, f"Pedido {order.number}, {price}",
+        db, settings.seller_email,
+        f"Pedido {order.number}, {price}" + (": espera sua aprovação" if held else ""),
         f"Pedido {order.number} aberto: {price}, para {order.email}.\n"
         f"Identificador do Pix: {_pix_id(order)}\n\n"
-        "Quando o valor aparecer no extrato do banco, libere o arquivo aqui:\n"
+        + (
+            "Este e-mail já teve um pedido devolvido. O Pix só aparece para a pessoa "
+            "se você aprovar aqui:\n"
+            if held
+            else "Quando o valor aparecer no extrato do banco, libere o arquivo aqui:\n"
+        )
         + _link("liberar", order, order.release_key),
     )
     _mail(
         db, order.email, f"Seu quadro do céu, pedido {order.number}",
         f"Este é o endereço do seu pedido {order.number}, de {price}:\n"
         + _link("pedido", order, order.key)
-        + "\n\nNele você encontra o Pix, avisa que pagou e, depois da conferência, baixa o arquivo."
+        + (
+            "\n\nAntes do pagamento, vamos conferir o pedido. Avisamos por e-mail quando o Pix "
+            "estiver pronto."
+            if held
+            else "\n\nNele você encontra o Pix, avisa que pagou e, depois da conferência, "
+            "baixa o arquivo."
+        )
+        +
         "\nSe não foi você que fez este pedido, ignore esta mensagem.",
     )
     db.commit()
@@ -140,12 +168,44 @@ def release_order(db: Session, ticket: Ticket) -> Order:
     """The seller found the payment. Asking twice does not send the file twice."""
     order = _find(db, ticket, lock=True, seller=True)
     if order.status != "released":
+        _require(order, "waiting", "checking")
         order.status, order.released_at = "released", now()
         _mail(
             db, order.email, f"Seu céu chegou, pedido {order.number}",
             "O pagamento foi confirmado. Baixe o arquivo do seu quadro aqui:\n"
             + _link("pedido", order, order.key)
             + "\n\nO link continua valendo se você precisar baixar de novo.",
+        )
+    db.commit()
+    return order
+
+
+def approve_order(db: Session, ticket: Ticket) -> Order:
+    """The seller accepts an order that was held: now the Pix can be paid."""
+    order = _find(db, ticket, lock=True, seller=True)
+    if order.status != "waiting":
+        _require(order, "held")
+        # The days before an unpaid order is forgotten are counted from here.
+        order.status, order.created_at = "waiting", now()
+        _mail(
+            db, order.email, f"Pedido {order.number}: o Pix está pronto",
+            f"Conferimos o seu pedido. O Pix de {_money(order.price_cents)} está aqui:\n"
+            + _link("pedido", order, order.key),
+        )
+    db.commit()
+    return order
+
+
+def refund_order(db: Session, ticket: Ticket) -> Order:
+    """The seller sent the money back in the bank. From now on there is no file."""
+    order = _find(db, ticket, lock=True, seller=True)
+    if order.status != "refunded":
+        _require(order, "checking", "released")
+        order.status = "refunded"
+        _mail(
+            db, order.email, f"Pedido {order.number}: valor devolvido",
+            f"Devolvemos {_money(order.price_cents)} para a conta que fez o Pix. "
+            "O arquivo deste pedido não está mais disponível.",
         )
     db.commit()
     return order
@@ -173,5 +233,5 @@ def review_order(db: Session, ticket: Ticket) -> Order:
 def forget_abandoned(db: Session) -> None:
     """Orders that nobody said to have paid do not keep the e-mail of a person forever."""
     limit = now() - get_settings().order_abandoned_days * 86400
-    db.execute(delete(Order).where(Order.status == "waiting", Order.created_at < limit))
+    db.execute(delete(Order).where(Order.status.in_(("held", "waiting")), Order.created_at < limit))
     db.commit()

@@ -37,6 +37,7 @@ Todos os recursos pessoais exigem Authorization: Bearer ACCESS_TOKEN.
 | /orders/open, /orders/paid | POST id e key de quem comprou: consulta e aviso de pagamento |
 | /orders/file | POST id e key de quem comprou: o arquivo limpo (JPEG), só depois da liberação |
 | /orders/review, /orders/release | POST id e a chave de quem vende: consulta e liberação |
+| /orders/approve, /orders/refund | POST id e a chave de quem vende: aprova um pedido em held; registra a devolução |
 
 A prévia tem no máximo PREVIEW_MAX_SIDE (até 1200) pixels no maior lado e a marca d'água nos pixels; a
 receita não é guardada. Com a prensa ocupada ou fora do ar, as duas rotas de imagem respondem 503
@@ -44,7 +45,9 @@ receita não é guardada. Com a prensa ocupada ou fora do ar, as duas rotas de i
 
 Pedidos não exigem conta. Sem PIX_KEY, PIX_NAME, PIX_CITY, ORDER_PRICE_CENTS, SELLER_EMAIL e e-mail
 configurado, `available` é falso e o POST responde 503 `sales_closed`. Estados: waiting, checking
-(a pessoa avisou que pagou, sem efeito na entrega) e released (quem vende conferiu o extrato).
+(a pessoa avisou que pagou, sem efeito na entrega), released (quem vende conferiu o extrato) e refunded
+(o valor foi devolvido no banco; /orders/file volta a responder 409). Um e-mail com pedido em refunded
+abre o próximo em held: o Pix só aparece depois de /orders/approve.
 As duas chaves são diferentes e só circulam por e-mail e no fragmento do link.
 
 A carta sem nome: uma carta por noite, sem repetir. `timezone` (IANA) é obrigatório; a noite vira em
