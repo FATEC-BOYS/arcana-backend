@@ -29,7 +29,8 @@ versão. Citações históricas continuam armazenadas com seu texto na interpret
 
 AuthSession, ResetToken, Mail e RateBucket completam as entidades de infraestrutura.
 Order é a venda de um quadro do céu, sem vínculo com conta: e-mail, receita do quadro, preço da hora
-da compra e duas chaves. Pedidos em waiting são apagados depois de ORDER_ABANDONED_DAYS.
+da compra e duas chaves. Pedidos em held e waiting são apagados depois de ORDER_ABANDONED_DAYS;
+os devolvidos ficam, para reconhecer o e-mail em um próximo pedido.
 Cartas permanecem no catálogo em código e são copiadas no snapshot da tiragem.
 
 Encounter tem chave usuário/carta e uma linha por noite (única): a carta sem nome. `words` é o que

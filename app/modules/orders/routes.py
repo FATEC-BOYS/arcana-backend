@@ -7,12 +7,14 @@ from app.core.security import check_bucket, client_ip
 from app.db.session import get_session
 from app.modules.orders.schemas import CreatedOut, NewOrder, OfferOut, OrderOut, ReviewOut, Ticket
 from app.modules.orders.service import (
+    approve_order,
     claim_payment,
     create_order,
     offer_view,
     open_order,
     order_file,
     order_view,
+    refund_order,
     release_order,
     review_order,
     review_view,
@@ -73,3 +75,13 @@ def review(ticket: Ticket, db: Session = Depends(get_session)):
 @router.post("/release", response_model=ReviewOut, dependencies=[Depends(visits)])
 def release(ticket: Ticket, db: Session = Depends(get_session)):
     return review_view(release_order(db, ticket))
+
+
+@router.post("/approve", response_model=ReviewOut, dependencies=[Depends(visits)])
+def approve(ticket: Ticket, db: Session = Depends(get_session)):
+    return review_view(approve_order(db, ticket))
+
+
+@router.post("/refund", response_model=ReviewOut, dependencies=[Depends(visits)])
+def refund(ticket: Ticket, db: Session = Depends(get_session)):
+    return review_view(refund_order(db, ticket))

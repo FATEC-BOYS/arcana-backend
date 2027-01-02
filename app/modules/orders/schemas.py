@@ -27,7 +27,8 @@ class PixOut(BaseModel):
     receiver: str
 
 
-Status = Literal["waiting", "checking", "released"]
+# "held" waits for the seller before any payment; "refunded" has its money back, and no file.
+Status = Literal["held", "waiting", "checking", "released", "refunded"]
 
 
 class OrderOut(BaseModel):

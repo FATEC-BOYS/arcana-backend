@@ -1985,6 +1985,88 @@
         }
       }
     },
+    "/api/v1/orders/approve": {
+      "post": {
+        "tags": [
+          "orders"
+        ],
+        "summary": "Approve",
+        "operationId": "approve_api_v1_orders_approve_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Ticket"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orders/refund": {
+      "post": {
+        "tags": [
+          "orders"
+        ],
+        "summary": "Refund",
+        "operationId": "refund_api_v1_orders_refund_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Ticket"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/sky/preview": {
       "post": {
         "tags": [
@@ -2228,9 +2310,11 @@
           "status": {
             "type": "string",
             "enum": [
+              "held",
               "waiting",
               "checking",
-              "released"
+              "released",
+              "refunded"
             ],
             "title": "Status"
           },
@@ -2648,9 +2732,11 @@
           "status": {
             "type": "string",
             "enum": [
+              "held",
               "waiting",
               "checking",
-              "released"
+              "released",
+              "refunded"
             ],
             "title": "Status"
           },
@@ -3004,9 +3090,11 @@
           "status": {
             "type": "string",
             "enum": [
+              "held",
               "waiting",
               "checking",
-              "released"
+              "released",
+              "refunded"
             ],
             "title": "Status"
           },

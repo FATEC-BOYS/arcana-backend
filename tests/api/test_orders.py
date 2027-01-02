@@ -142,3 +142,40 @@ def test_abandoned_orders_are_forgotten(shop):
     assert shop.post(
         "/api/v1/orders/open", json={"id": first["id"], "key": first["key"]}
     ).status_code == 404
+
+
+def test_refund_takes_the_file_away_and_holds_the_next_order(shop):
+    def act(path, who):
+        return shop.post(f"/api/v1/orders/{path}", json=who)
+
+    def keys(number):
+        found = [m for m in mails() if m[1].startswith(f"Pedido {number}, ")]
+        return ticket(found[0][2])
+
+    first = shop.post("/api/v1/orders", json=ORDER).json()
+    buyer, seller = {"id": first["id"], "key": first["key"]}, keys(first["number"])
+    # There is nothing to give back before a payment.
+    assert act("refund", seller).status_code == 409
+    act("release", seller)
+    assert act("file", buyer).status_code == 200
+    assert act("refund", buyer).status_code == 404
+    sent = len(mails())
+    for _ in range(2):
+        assert act("refund", seller).json()["status"] == "refunded"
+    assert len(mails()) == sent + 1
+    assert act("file", buyer).status_code == 409
+    assert act("open", buyer).json()["status"] == "refunded"
+    # An old link of the seller does not give the file again.
+    assert act("release", seller).status_code == 409
+
+    second = shop.post("/api/v1/orders", json={**ORDER, "email": "MARINA@example.com"}).json()
+    buyer, seller = {"id": second["id"], "key": second["key"]}, keys(second["number"])
+    assert (second["status"], second["pix"]) == ("held", None)
+    assert act("paid", buyer).json()["status"] == "held"
+    assert act("release", seller).status_code == 409
+    assert act("approve", buyer).status_code == 404
+    for _ in range(2):
+        assert act("approve", seller).json()["status"] == "waiting"
+    assert act("open", buyer).json()["pix"]["code"]
+    other = shop.post("/api/v1/orders", json={**ORDER, "email": "other@example.com"}).json()
+    assert other["status"] == "waiting" and other["pix"]
