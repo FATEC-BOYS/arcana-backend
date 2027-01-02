@@ -10,7 +10,8 @@ from pathlib import Path
 from typing import Literal
 
 from app.core.config import get_settings
-from app.modules.sky.schemas import Recipe
+from app.modules.sky.natal import natal_art
+from app.modules.sky.schemas import Natal, Recipe
 
 logger = logging.getLogger(__name__)
 # Sides of the paper of series A, whose proportion the preview has too.
@@ -48,9 +49,11 @@ def _room() -> threading.BoundedSemaphore:
 
 def _press(recipe: Recipe, job: dict) -> bytes:
     settings = get_settings()
-    order = json.dumps(
-        {**job, "recipe": recipe.model_dump(mode="json"), "moment": recipe.moment.isoformat()}
+    art = (
+        {"natal": natal_art(recipe.birth)} if isinstance(recipe, Natal)
+        else {"moment": recipe.moment.isoformat()}
     )
+    order = json.dumps({**job, **art, "recipe": recipe.model_dump(mode="json")})
     if not _room().acquire(timeout=settings.press_timeout_seconds):
         raise PressFailure("busy")
     try:

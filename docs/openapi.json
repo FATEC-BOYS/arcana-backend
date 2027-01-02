@@ -784,49 +784,6 @@
         }
       }
     },
-    "/api/v1/astrology/charts/{chart_id}/svg": {
-      "get": {
-        "tags": [
-          "astrology"
-        ],
-        "summary": "Chart Svg",
-        "operationId": "chart_svg_api_v1_astrology_charts__chart_id__svg_get",
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "chart_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "title": "Chart Id"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "image/svg+xml": {}
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/api/v1/readings": {
       "post": {
         "tags": [
@@ -2381,7 +2338,24 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Recipe"
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/Sky"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Natal"
+                  }
+                ],
+                "title": "Recipe",
+                "discriminator": {
+                  "propertyName": "model",
+                  "mapping": {
+                    "watch": "#/components/schemas/Sky",
+                    "line": "#/components/schemas/Sky",
+                    "atlas": "#/components/schemas/Sky",
+                    "natal": "#/components/schemas/Natal"
+                  }
+                }
               }
             }
           },
@@ -2967,7 +2941,24 @@
             "title": "Email"
           },
           "recipe": {
-            "$ref": "#/components/schemas/Recipe"
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Sky"
+              },
+              {
+                "$ref": "#/components/schemas/Natal"
+              }
+            ],
+            "title": "Recipe",
+            "discriminator": {
+              "propertyName": "model",
+              "mapping": {
+                "atlas": "#/components/schemas/Sky",
+                "line": "#/components/schemas/Sky",
+                "natal": "#/components/schemas/Natal",
+                "watch": "#/components/schemas/Sky"
+              }
+            }
           },
           "status": {
             "type": "string",
@@ -3377,6 +3368,73 @@
         ],
         "title": "MessageOut"
       },
+      "Natal": {
+        "properties": {
+          "palette": {
+            "type": "string",
+            "enum": [
+              "wine",
+              "ruby",
+              "letter",
+              "black"
+            ],
+            "title": "Palette"
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "time": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time"
+          },
+          "second": {
+            "type": "boolean",
+            "title": "Second"
+          },
+          "place": {
+            "$ref": "#/components/schemas/Place"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 80,
+            "title": "Title"
+          },
+          "names": {
+            "type": "string",
+            "maxLength": 80,
+            "title": "Names"
+          },
+          "model": {
+            "type": "string",
+            "const": "natal",
+            "title": "Model"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "palette",
+          "date",
+          "time",
+          "second",
+          "place",
+          "title",
+          "names",
+          "model"
+        ],
+        "title": "Natal",
+        "description": "The signs, houses and planets of a birth."
+      },
       "NewOrder": {
         "properties": {
           "email": {
@@ -3385,7 +3443,24 @@
             "title": "Email"
           },
           "recipe": {
-            "$ref": "#/components/schemas/Recipe"
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Sky"
+              },
+              {
+                "$ref": "#/components/schemas/Natal"
+              }
+            ],
+            "title": "Recipe",
+            "discriminator": {
+              "propertyName": "model",
+              "mapping": {
+                "atlas": "#/components/schemas/Sky",
+                "line": "#/components/schemas/Sky",
+                "natal": "#/components/schemas/Natal",
+                "watch": "#/components/schemas/Sky"
+              }
+            }
           },
           "captcha_token": {
             "anyOf": [
@@ -3468,7 +3543,24 @@
             "title": "Email"
           },
           "recipe": {
-            "$ref": "#/components/schemas/Recipe"
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Sky"
+              },
+              {
+                "$ref": "#/components/schemas/Natal"
+              }
+            ],
+            "title": "Recipe",
+            "discriminator": {
+              "propertyName": "model",
+              "mapping": {
+                "atlas": "#/components/schemas/Sky",
+                "line": "#/components/schemas/Sky",
+                "natal": "#/components/schemas/Natal",
+                "watch": "#/components/schemas/Sky"
+              }
+            }
           },
           "status": {
             "type": "string",
@@ -3563,7 +3655,24 @@
             "title": "Status"
           },
           "recipe": {
-            "$ref": "#/components/schemas/Recipe"
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Sky"
+              },
+              {
+                "$ref": "#/components/schemas/Natal"
+              }
+            ],
+            "title": "Recipe",
+            "discriminator": {
+              "propertyName": "model",
+              "mapping": {
+                "atlas": "#/components/schemas/Sky",
+                "line": "#/components/schemas/Sky",
+                "natal": "#/components/schemas/Natal",
+                "watch": "#/components/schemas/Sky"
+              }
+            }
           },
           "created_at": {
             "type": "integer",
@@ -3789,77 +3898,6 @@
         ],
         "title": "ReadingOut"
       },
-      "Recipe": {
-        "properties": {
-          "model": {
-            "type": "string",
-            "enum": [
-              "watch",
-              "line",
-              "atlas"
-            ],
-            "title": "Model"
-          },
-          "palette": {
-            "type": "string",
-            "enum": [
-              "wine",
-              "ruby",
-              "letter",
-              "black"
-            ],
-            "title": "Palette"
-          },
-          "date": {
-            "type": "string",
-            "format": "date",
-            "title": "Date"
-          },
-          "time": {
-            "anyOf": [
-              {
-                "type": "string",
-                "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Time"
-          },
-          "second": {
-            "type": "boolean",
-            "title": "Second"
-          },
-          "place": {
-            "$ref": "#/components/schemas/Place"
-          },
-          "title": {
-            "type": "string",
-            "maxLength": 80,
-            "title": "Title"
-          },
-          "names": {
-            "type": "string",
-            "maxLength": 80,
-            "title": "Names"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "model",
-          "palette",
-          "date",
-          "time",
-          "second",
-          "place",
-          "title",
-          "names"
-        ],
-        "title": "Recipe",
-        "description": "What the person chose: enough to draw the same frame again."
-      },
       "RecoveryOut": {
         "properties": {
           "codes": {
@@ -4003,6 +4041,77 @@
         ],
         "title": "ReviewOut",
         "description": "What the seller sees before releasing an order."
+      },
+      "Sky": {
+        "properties": {
+          "palette": {
+            "type": "string",
+            "enum": [
+              "wine",
+              "ruby",
+              "letter",
+              "black"
+            ],
+            "title": "Palette"
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "time": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time"
+          },
+          "second": {
+            "type": "boolean",
+            "title": "Second"
+          },
+          "place": {
+            "$ref": "#/components/schemas/Place"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 80,
+            "title": "Title"
+          },
+          "names": {
+            "type": "string",
+            "maxLength": 80,
+            "title": "Names"
+          },
+          "model": {
+            "type": "string",
+            "enum": [
+              "watch",
+              "line",
+              "atlas"
+            ],
+            "title": "Model"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "palette",
+          "date",
+          "time",
+          "second",
+          "place",
+          "title",
+          "names",
+          "model"
+        ],
+        "title": "Sky",
+        "description": "The stars over a place at an instant."
       },
       "SpreadOut": {
         "properties": {

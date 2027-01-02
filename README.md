@@ -13,7 +13,7 @@ Versão 0.3.0 — escopo V1 implementado; homologação externa depende da confi
 - Catálogo autoral de 78 cartas e sorteio sem repetição com inversões opcionais.
 - Tiragens persistidas e idempotentes: carta diária ou três cartas.
 - Mapas natais calculados offline com Kerykeion 6.0.4 + Swiss Ephemeris.
-- Validação de fuso IANA, horários inexistentes/ambíguos e coordenadas; SVG e horário desconhecido.
+- Validação de fuso IANA, horários inexistentes/ambíguos e coordenadas; horário desconhecido.
 - Interpretação e revisão com LangGraph, até uma correção, JSON estruturado e citações verificadas.
 - Fila durável em PostgreSQL com lease, retomada e bloqueio de resultados de workers antigos.
 - Chat contextual, fontes, diário/favoritos, SSE retomável, limites por usuário.

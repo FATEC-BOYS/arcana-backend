@@ -77,7 +77,7 @@ def create_reading(db: Session, user: User, body: CreateReading, key: str):
         )
         if not chart:
             raise HTTPException(404, "Chart not found")
-        facts = {"chart_id": chart.id, "chart": {k: v for k, v in chart.data.items() if k != "svg"}}
+        facts = {"chart_id": chart.id, "chart": chart.data}
     row = Reading(
         user_id=user.id,
         idempotency_key=key,

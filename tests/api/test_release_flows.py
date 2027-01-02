@@ -1,5 +1,4 @@
 import json
-import xml.etree.ElementTree as ET
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -132,12 +131,6 @@ def test_unknown_time_omits_unreliable_chart_elements(client, auth):
     assert data["houses"] == {} and data["ascendant"] is None and data["aspects"] == []
     assert data["planets"]["moon"]["house"] is None
     assert data["planets"]["moon"]["approximate"]
-    assert (
-        client.get(
-            "/api/v1/astrology/charts/" + chart.json()["id"] + "/svg", headers=auth
-        ).status_code
-        == 409
-    )
     reading = create_reading(client, auth, kind="astrology", chart_id=chart.json()["id"])
 
     class Capture(FakeProvider):
@@ -156,7 +149,7 @@ def test_unknown_time_omits_unreliable_chart_elements(client, auth):
     )
 
 
-def test_svg_journal_and_chart_deletion(client, auth):
+def test_journal_and_chart_deletion(client, auth):
     response = client.post(
         "/api/v1/astrology/charts",
         headers=auth,
@@ -171,12 +164,10 @@ def test_svg_journal_and_chart_deletion(client, auth):
     assert response.status_code == 201, response.text
     chart = response.json()
     base = "/api/v1/astrology/charts/" + chart["id"]
-    svg = client.get(base + "/svg", headers=auth)
-    assert svg.status_code == 200 and svg.headers["content-type"].startswith("image/svg+xml")
-    assert ET.fromstring(svg.text).tag.endswith("svg")
-    assert "sandbox" in svg.headers["content-security-policy"]
+    # The drawing only leaves the server as a preview or as a file that was paid.
+    assert "svg" not in client.get(base, headers=auth).json()["data"]
+    assert client.get(base + "/svg", headers=auth).status_code == 404
     reading = create_reading(client, auth, kind="astrology", chart_id=chart["id"])
-    assert "svg" not in reading["facts"]["chart"]
     assert client.delete(base, headers=auth).status_code == 409
     journal = "/api/v1/journal/" + reading["id"]
     assert client.put(journal, headers=auth, json={"note": "Uma nota"}).status_code == 200
