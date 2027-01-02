@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 from app.core.config import get_settings
 from app.db.models import Mail, Order, User, now
 from app.db.session import get_engine
+from app.jobs.mail_templates import LETTERS, render_letter
 from app.jobs.mail_worker import process_one
 from app.modules.orders.pix import crc16, pix_code
 from app.modules.orders.service import forget_abandoned
@@ -325,3 +326,36 @@ def test_natal_chart_is_sold_like_the_sky(shop):
     assert shop.post("/api/v1/orders/open", json=buyer).json()["recipe"] == NATAL
     file = shop.post("/api/v1/orders/file", json={**buyer, "file": "story"})
     assert file.status_code == 200 and file.content.startswith(b"\xff\xd8")
+
+
+@pytest.mark.parametrize("recipe, called, other", [
+    (RECIPE, "quadro do céu", "mapa natal"), (NATAL, "mapa natal", "quadro do céu"),
+])
+def test_every_mail_of_an_order_has_its_letter(shop, recipe, called, other):
+    """From the first order to the one held after a refund, and always by the right name."""
+    order = {**ORDER, "recipe": recipe}
+    buyer, seller = released(shop, order)
+    with Session(get_engine()) as db:
+        db.scalar(select(Order)).link_expires = now()
+        db.commit()
+    assert shop.post("/api/v1/orders/renew", json=buyer).status_code == 202
+    assert shop.post("/api/v1/orders/refund", json=seller).status_code == 200
+    second = shop.post("/api/v1/orders", json=order).json()
+    assert second["status"] == "held"
+    with Session(get_engine()) as db:
+        body = db.scalar(select(Mail.body).where(Mail.letter == "seller-held"))
+    assert shop.post("/api/v1/orders/approve", json=ticket(body)).status_code == 200
+    paid = {"id": second["id"], "key": second["key"]}
+    assert shop.post("/api/v1/orders/paid", json=paid).status_code == 200
+
+    with Session(get_engine()) as db:
+        rows = list(db.scalars(select(Mail)))
+    assert {m.letter for m in rows} == {n for n in LETTERS if n.startswith(("order-", "seller-"))}
+    for mail in rows:
+        html = render_letter(mail.letter, mail.details, get_settings().public_frontend_url)
+        assert html and other not in (mail.body + html).lower()
+        assert f"Nº {mail.details['number']}" in html
+        if LETTERS[mail.letter].button:
+            assert mail.details["url"] in mail.body and mail.details["url"] in html
+        if mail.letter in ("order-released", "order-new", "order-link"):
+            assert called in (mail.body + html).lower()

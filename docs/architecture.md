@@ -84,7 +84,7 @@ Vetores legados não recebem modelo presumido: somente vetores do modelo configu
 participam da busca semântica; o restante continua disponível por metadados.
 
 A limpeza operacional é manual/agendável via scripts.maintenance: sessões/reset tokens
-expirados, outbox antiga, rate buckets antigos, cotas com mais de 90 dias e eventos com
+expirados, mensagens com prazo vencido, rate buckets antigos, cotas com mais de 90 dias e eventos com
 mais de 30 dias. Leituras, mensagens, mapas, execuções e diário permanecem até exclusão
 pelo proprietário. SSE não promete replay além da retenção; GET é a fonte do resultado.
 

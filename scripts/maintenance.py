@@ -14,7 +14,7 @@ def cleanup(db, *, apply=False):
     criteria = [
         (AuthSession, AuthSession.refresh_expires < now()),
         (ResetToken, ResetToken.expires < now()),
-        (Mail, Mail.created_at < now() - 1800),
+        (Mail, Mail.expires < now()),
         (RateBucket, RateBucket.expires < now() - 86400),
         (UsageBucket, UsageBucket.day < now() // 86400 - 90),
         (Event, Event.created_at < now() - 30 * 86400),

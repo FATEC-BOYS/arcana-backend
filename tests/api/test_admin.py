@@ -6,6 +6,7 @@ from app.core.config import get_settings
 from app.db import models
 from app.db.models import AdminEntry, AuthSession, Mail, SecondFactor, User, now
 from app.db.session import get_engine
+from app.jobs.mail_templates import render_letter
 from app.modules.admin import factor as factors
 from app.modules.admin.service import forget_phone
 
@@ -100,6 +101,8 @@ def test_nothing_is_seen_before_the_second_factor(client, owner, clock):
         kept = db.scalar(select(SecondFactor)).recovery
         assert not any(c.replace("-", "") in str(kept) for c in codes)
         assert db.scalar(select(Mail.subject)) == "Um celular foi ligado à administração do Arcana"
+        mail = db.scalar(select(Mail))
+        assert "Celular ligado" in render_letter(mail.letter, mail.details, "https://example.com")
     assert actions() == ["password_refused", "factor_on", "orders_seen"]
 
 
