@@ -58,6 +58,7 @@ def _card(id_: str, name: str, suit: str | None) -> dict:
         name=name,
         arcana="minor" if suit else "major",
         suit=suit,
+        keywords=text["keywords"],
         meaning=text["upright"],
         reversed=text["reversed"],
         love=text["love"],

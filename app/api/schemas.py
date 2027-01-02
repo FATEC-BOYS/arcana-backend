@@ -38,6 +38,7 @@ class CardOut(BaseModel):
     name: str
     arcana: Literal["major", "minor"]
     suit: str | None
+    keywords: list[str]
     meaning: str
     reversed: str
     love: str
