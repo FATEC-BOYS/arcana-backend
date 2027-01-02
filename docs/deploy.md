@@ -35,7 +35,7 @@ serverless por requisição. Docker Compose fornece uma instalação de referên
 Configure TLS no proxy, backups/restauração, orçamento no provedor e monitoramento de
 falhas/latência da API e fila. Não grave tokens, perguntas, diário ou respostas em logs.
 Preserve Authorization no streaming e permita conexões SSE de até 120 segundos.
-Cotas usam UTC, independentemente do fuso do usuário. Retenção operacional está em architecture.md.
+Cotas viram à meia-noite de REPORT_TIMEZONE, independentemente do fuso do usuário. Retenção operacional está em architecture.md.
 
 Este repositório entrega código e infraestrutura; não provisiona host, domínio, credenciais,
 banco gerenciado ou SMTP. A validação com modelos reais e a curadoria aprofundada continuam

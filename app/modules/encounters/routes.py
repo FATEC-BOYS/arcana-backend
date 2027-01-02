@@ -1,18 +1,18 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query, Request
 from pydantic import AfterValidator
 from sqlalchemy.orm import Session
 
 from app.api.schemas import ReadingOut
-from app.core.security import require_user
+from app.core.security import client_ip, require_user
 from app.db.models import User
 from app.db.session import get_session
 from app.modules.encounters.schemas import (
     EncounterOut,
     EncountersOut,
-    Night,
     Turn,
+    Visit,
     VisitorCardOut,
     Words,
     valid_timezone,
@@ -45,8 +45,8 @@ def turn(body: Turn, user: User = Depends(require_user), db: Session = Depends(g
 
 
 @router.post("/visitor", response_model=VisitorCardOut)
-def visitor(body: Night):
-    return visitor_card(body.timezone)
+def visitor(body: Visit, request: Request, db: Session = Depends(get_session)):
+    return visitor_card(db, client_ip(request), body.timezone, body.claim)
 
 
 @router.post("/portrait", status_code=202, response_model=ReadingOut)

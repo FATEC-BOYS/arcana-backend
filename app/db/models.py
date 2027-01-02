@@ -206,6 +206,8 @@ class Encounter(Base):
     )
     card_id: Mapped[str] = mapped_column(String(40), primary_key=True)
     night: Mapped[str] = mapped_column(String(10))
+    # When that night ends where it was turned. None for the ones from before this was kept.
+    ends: Mapped[int | None]
     words: Mapped[str] = mapped_column(Text, default="")
     created_at: Mapped[int] = mapped_column(default=now)
 

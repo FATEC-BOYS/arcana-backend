@@ -1653,7 +1653,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Night"
+                "$ref": "#/components/schemas/Visit"
               }
             }
           },
@@ -3482,21 +3482,6 @@
         ],
         "title": "NewOrder"
       },
-      "Night": {
-        "properties": {
-          "timezone": {
-            "type": "string",
-            "maxLength": 64,
-            "minLength": 1,
-            "title": "Timezone"
-          }
-        },
-        "type": "object",
-        "required": [
-          "timezone"
-        ],
-        "title": "Night"
-      },
       "OfferOut": {
         "properties": {
           "available": {
@@ -4297,6 +4282,33 @@
           "type"
         ],
         "title": "ValidationError"
+      },
+      "Visit": {
+        "properties": {
+          "timezone": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Timezone"
+          },
+          "claim": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Claim"
+          }
+        },
+        "type": "object",
+        "required": [
+          "timezone"
+        ],
+        "title": "Visit"
       },
       "VisitorCardOut": {
         "properties": {

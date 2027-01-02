@@ -19,6 +19,11 @@ class Night(BaseModel):
     _timezone = field_validator("timezone")(valid_timezone)
 
 
+class Visit(Night):
+    # The last card turned on this device: while its night lasts, it is the answer.
+    claim: str | None = Field(None, max_length=200)
+
+
 class Turn(Night):
     # The card a visitor turned before creating the diary, as signed by the API.
     claim: str | None = Field(None, max_length=200)

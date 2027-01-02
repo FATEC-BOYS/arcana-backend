@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 from app.ai.guard import is_blocked
 from app.core.config import get_settings
 from app.core.rate_limit import private_key
+from app.core.security import check_bucket
 from app.core.tally import add
 from app.core.usage import reserve_usage
 from app.db.models import Encounter, Reading, User, now, uid
@@ -43,7 +44,8 @@ def found_by(db: Session, user_id: str) -> list[Encounter]:
 
 def of_tonight(found: list[Encounter], night: str) -> Encounter | None:
     # ">=": travelling west, or changing the clock, never gives a second card.
-    return found[-1] if found and found[-1].night >= night else None
+    last = found[-1] if found else None
+    return last if last and (last.night >= night or (last.ends or 0) > now()) else None
 
 
 def encounter_view(row: Encounter) -> dict:
@@ -70,6 +72,10 @@ def state_view(db: Session, user: User, timezone: str) -> dict:
     night, next_night_at = current_night(timezone)
     found = found_by(db, user.id)
     tonight = of_tonight(found, night)
+    if tonight and tonight.ends:
+        # Further east the day has turned already, and only the night of the card is missing.
+        early = tonight.night < night
+        next_night_at = tonight.ends if early else max(next_night_at, tonight.ends)
     portrait = latest_portrait(db, user.id)
     return {
         "total": len(MAJOR_IDS),
@@ -80,40 +86,57 @@ def state_view(db: Session, user: User, timezone: str) -> dict:
     }
 
 
-def sign_claim(card_id: str, expires: int) -> str:
-    return f"{card_id}.{expires}.{private_key('visitor-card', f'{card_id}.{expires}')}"
+def sign_claim(card_id: str, expires: int, ends: int) -> str:
+    """A card, until when a diary may receive it, and when its night ends."""
+    told = f"{card_id}.{expires}.{ends}"
+    return f"{told}.{private_key('visitor-card', told)}"
 
 
-def read_claim(claim: str) -> str:
-    card_id, _, rest = claim.partition(".")
-    expires = rest.partition(".")[0]
+def read_claim(claim: str) -> tuple[str, int]:
+    """The card and the end of its night, by what was signed and by the clock of the server."""
+    card_id, *rest = claim.split(".")
     valid = (
         card_id in MAJOR_IDS
-        and expires.isdecimal()
-        and compare_digest(claim.encode(), sign_claim(card_id, int(expires)).encode())
+        and len(rest) == 3
+        and all(x.isascii() and x.isdecimal() for x in rest[:2])
+        and compare_digest(claim.encode(), sign_claim(card_id, int(rest[0]), int(rest[1])).encode())
     )
-    if not valid or int(expires) <= now():
+    if not valid or int(rest[0]) <= now():
         raise HTTPException(422, "Invalid or expired visitor card")
-    return card_id
+    return card_id, int(rest[1])
 
 
-def visitor_card(timezone: str) -> dict:
-    """A real draw for someone without an account. Nothing is stored, and no model is called."""
-    card = draw_cards(MAJOR_IDS, 1, allow_reversed=False)[0]
+def still_tonight(claim: str | None) -> tuple[str, int] | None:
+    try:
+        card_id, ends = read_claim(claim or "")
+    except HTTPException:
+        return None
+    return (card_id, ends) if ends > now() else None
+
+
+def visitor_card(db: Session, address: str, timezone: str, claim: str | None) -> dict:
+    """A real draw for someone without an account. Nothing is stored, and no model is called.
+
+    Who shows the card of tonight gets it again, whatever the clock of the device says.
+    """
+    kept = still_tonight(claim)
+    if kept is None:
+        check_bucket(db, "visitor-card", address, get_settings().visitor_card_attempt_limit)
+        card = draw_cards(MAJOR_IDS, 1, allow_reversed=False)[0]
+        kept = card.card_id, current_night(timezone)[1]
+        claim = sign_claim(card.card_id, now() + CLAIM_SECONDS, kept[1])
     return {
-        "card_id": card.card_id,
-        "name": CARD_BY_ID[card.card_id]["name"],
-        "claim": sign_claim(card.card_id, now() + CLAIM_SECONDS),
-        "next_night_at": current_night(timezone)[1],
+        "card_id": kept[0], "name": CARD_BY_ID[kept[0]]["name"],
+        "claim": claim, "next_night_at": kept[1],
     }
 
 
 def turn_card(db: Session, user: User, timezone: str, claim: str | None) -> None:
     """Turns tonight's card; asking again in the same night keeps the same one."""
-    claimed = read_claim(claim) if claim else None
+    claimed = read_claim(claim)[0] if claim else None
     # Serializes turns of the same person, so two tabs cannot open two cards.
     db.scalar(select(User).where(User.id == user.id).with_for_update())
-    night, _ = current_night(timezone)
+    night, ends = current_night(timezone)
     found = found_by(db, user.id)
     if of_tonight(found, night):
         return
@@ -126,7 +149,7 @@ def turn_card(db: Session, user: User, timezone: str, claim: str | None) -> None
         if claimed in missing
         else draw_cards(missing, 1, allow_reversed=False)[0].card_id
     )
-    db.add(Encounter(user_id=user.id, card_id=card_id, night=night))
+    db.add(Encounter(user_id=user.id, card_id=card_id, night=night, ends=ends))
     db.flush()
     add(db, {"new:encounter": 1})
     db.commit()
