@@ -5,7 +5,15 @@ from app.core.captcha import verify_captcha
 from app.core.config import get_settings
 from app.core.security import check_bucket, client_ip
 from app.db.session import get_session
-from app.modules.orders.schemas import CreatedOut, NewOrder, OfferOut, OrderOut, ReviewOut, Ticket
+from app.modules.orders.schemas import (
+    CreatedOut,
+    FileTicket,
+    NewOrder,
+    OfferOut,
+    OrderOut,
+    ReviewOut,
+    Ticket,
+)
 from app.modules.orders.service import (
     approve_order,
     claim_payment,
@@ -19,7 +27,7 @@ from app.modules.orders.service import (
     review_order,
     review_view,
 )
-from app.modules.sky.service import PressFailure
+from app.modules.sky.service import FILES, PressFailure
 
 router = APIRouter()
 
@@ -58,11 +66,11 @@ def paid(ticket: Ticket, db: Session = Depends(get_session)):
 
 @router.post(
     "/file", dependencies=[Depends(visits)], response_class=Response,
-    responses={200: {"content": {"image/jpeg": {}}}},
+    responses={200: {"content": {f.media_type: {} for f in FILES.values()}}},
 )
-def file(ticket: Ticket, db: Session = Depends(get_session)):
+def file(ticket: FileTicket, db: Session = Depends(get_session)):
     try:
-        return Response(order_file(db, ticket), media_type="image/jpeg")
+        return Response(order_file(db, ticket), media_type=FILES[ticket.file].media_type)
     except PressFailure:
         raise HTTPException(503, "press_unavailable") from None
 

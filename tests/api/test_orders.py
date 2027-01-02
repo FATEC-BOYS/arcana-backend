@@ -85,7 +85,7 @@ def test_order_is_released_only_by_the_seller(shop):
     assert shop.post("/api/v1/orders/open", json=buyer).json()["status"] == "checking"
     assert shop.post("/api/v1/orders/review", json=seller).json()["pix_id"] in code
     # Saying that the Pix was sent does not open the clean file.
-    early = shop.post("/api/v1/orders/file", json=buyer)
+    early = shop.post("/api/v1/orders/file", json={**buyer, "file": "a4-pdf"})
     assert (early.status_code, early.json()["detail"]) == (409, "order_not_released")
     for _ in range(2):
         assert shop.post("/api/v1/orders/release", json=seller).json()["status"] == "released"
@@ -93,11 +93,15 @@ def test_order_is_released_only_by_the_seller(shop):
     opened = shop.post("/api/v1/orders/open", json=buyer).json()
     assert opened["status"] == "released" and opened["pix"] is None
     assert shop.post("/api/v1/orders/paid", json=buyer).json()["status"] == "released"
-    file = shop.post("/api/v1/orders/file", json=buyer)
-    assert file.headers["content-type"] == "image/jpeg" and file.content[:2] == b"\xff\xd8"
-    assert int.from_bytes(file.content[14:16]) == 300
+    for name, kind, start in (
+        ("a4-pdf", "application/pdf", b"%PDF"), ("a4-png", "image/png", b"\x89PNG"),
+        ("story", "image/jpeg", b"\xff\xd8"),
+    ):
+        file = shop.post("/api/v1/orders/file", json={**buyer, "file": name})
+        assert file.headers["content-type"] == kind and file.content.startswith(start)
+    assert shop.post("/api/v1/orders/file", json={**buyer, "file": "a0"}).status_code == 422
     # Neither another key nor the one of the seller brings the file.
-    assert shop.post("/api/v1/orders/file", json=seller).status_code == 404
+    assert shop.post("/api/v1/orders/file", json={**seller, "file": "story"}).status_code == 404
 
 
 def test_order_refuses_what_cannot_be_drawn(shop):
@@ -157,13 +161,13 @@ def test_refund_takes_the_file_away_and_holds_the_next_order(shop):
     # There is nothing to give back before a payment.
     assert act("refund", seller).status_code == 409
     act("release", seller)
-    assert act("file", buyer).status_code == 200
+    assert act("file", {**buyer, "file": "story"}).status_code == 200
     assert act("refund", buyer).status_code == 404
     sent = len(mails())
     for _ in range(2):
         assert act("refund", seller).json()["status"] == "refunded"
     assert len(mails()) == sent + 1
-    assert act("file", buyer).status_code == 409
+    assert act("file", {**buyer, "file": "story"}).status_code == 409
     assert act("open", buyer).json()["status"] == "refunded"
     # An old link of the seller does not give the file again.
     assert act("release", seller).status_code == 409

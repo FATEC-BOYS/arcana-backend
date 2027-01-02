@@ -35,7 +35,7 @@ Todos os recursos pessoais exigem Authorization: Bearer ACCESS_TOKEN.
 | /orders/offer | GET (público) available, price_cents e hours da venda do quadro do céu |
 | /orders | POST (público) email e recipe; devolve o pedido, o Pix e `key` |
 | /orders/open, /orders/paid | POST id e key de quem comprou: consulta e aviso de pagamento |
-| /orders/file | POST id e key de quem comprou: o arquivo limpo (JPEG), só depois da liberação |
+| /orders/file | POST id e key de quem comprou e `file` (a4-pdf, a4-png, a3-pdf, a3-png ou story): o arquivo limpo, só depois da liberação |
 | /orders/review, /orders/release | POST id e a chave de quem vende: consulta e liberação |
 | /orders/approve, /orders/refund | POST id e a chave de quem vende: aprova um pedido em held; registra a devolução |
 

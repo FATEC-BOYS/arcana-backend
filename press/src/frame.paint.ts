@@ -2,9 +2,11 @@ import { createCanvas, Path2D, type Canvas, type Image, type ImageData, type SKR
 import { phaseName, type Catalogue, type Firmament } from "./firmament.ts";
 import { planetName, planetStroke } from "./planets.ts";
 
-/** Paints the frame of a night. The sheet measures 3000 by 4000 units, whatever its size in pixels. */
+/** Paints the frame of a night. The art takes 3000 by 4000 units; the sheet has the same width and may go on above and below it. */
 type Ctx = SKRSContext2D;
 export const SHEET = { w: 3000, h: 4000 };
+/** Where the sheet begins and ends, counted from the top of the art. */
+interface Reach { top: number; bottom: number }
 export interface Words { title: string; names: string; when: string; where: string; coordinates: string; /** Local hour, from 0 to 24, or null when nobody knows it. */ hour: number | null }
 export interface Palette {
   ground: [string, string, string]; glow: [string, string]; /** Engraved lines over the ground. */ line: string; /** Title, from top to bottom. */ title: [string, string, string]; text: string; paper: boolean;
@@ -131,12 +133,12 @@ function fit(c: Ctx, text: string, font: (size: number) => string, size: number,
   if (wide > width) c.font = font((size * width) / wide);
 }
 
-function ground(c: Ctx, p: Palette, paper: Image) {
-  if (p.paper) c.drawImage(paper, 0, 0, SHEET.w, SHEET.h);
+function ground(c: Ctx, p: Palette, paper: Image, { top, bottom }: Reach) {
+  if (p.paper) c.drawImage(paper, 0, top, SHEET.w, bottom - top);
   const g = c.createRadialGradient(C.x, C.y - 200, 300, C.x, C.y + 200, 2700);
   p.ground.forEach((color, i) => g.addColorStop(i / 2, color));
   c.fillStyle = g;
-  c.fillRect(0, 0, SHEET.w, SHEET.h);
+  c.fillRect(0, top, SHEET.w, bottom - top);
   c.save();
   if (!p.paper) c.globalCompositeOperation = "lighter";
   halo(c, 1500, 3000, 1700, p.glow[0], p.paper ? 0.5 : 0.34);
@@ -151,10 +153,10 @@ function ground(c: Ctx, p: Palette, paper: Image) {
   }
   grain.putImageData(dots, 0, 0);
   c.fillStyle = c.createPattern(grain.canvas, "repeat")!;
-  c.fillRect(0, 0, SHEET.w, SHEET.h);
+  c.fillRect(0, top, SHEET.w, bottom - top);
 }
 /** Faint engravings behind the watch and the double line around everything. */
-function engraving(c: Ctx, p: Palette) {
+function engraving(c: Ctx, p: Palette, { top, bottom }: Reach) {
   c.save();
   c.strokeStyle = c.fillStyle = p.line;
   c.lineWidth = 3;
@@ -173,16 +175,16 @@ function engraving(c: Ctx, p: Palette) {
     c.fill();
   });
   c.globalAlpha = p.paper ? 0.42 : 0.3;
-  gear(c, 190, 3830, 560, 30);
-  gear(c, 2810, 3830, 560, 30);
-  gear(c, 770, 3960, 250, 18);
-  gear(c, 2230, 3960, 250, 18);
+  gear(c, 190, bottom - 170, 560, 30);
+  gear(c, 2810, bottom - 170, 560, 30);
+  gear(c, 770, bottom - 40, 250, 18);
+  gear(c, 2230, bottom - 40, 250, 18);
   c.restore();
 
   c.save();
   c.strokeStyle = c.fillStyle = metal(c, 0.3, 1500, 2000);
   const frame = (m: number, cut: number, width: number) => {
-    const [l, t, r, b] = [m, m, SHEET.w - m, SHEET.h - m];
+    const [l, t, r, b] = [m, top + m, SHEET.w - m, bottom - m];
     c.lineWidth = width;
     c.beginPath();
     c.moveTo(l + cut, t);
@@ -205,7 +207,7 @@ function engraving(c: Ctx, p: Palette) {
   };
   frame(84, 150, 11);
   frame(116, 176, 3.5);
-  for (const [x, y] of [[84, 84], [SHEET.w - 84, 84], [84, SHEET.h - 84], [SHEET.w - 84, SHEET.h - 84]]) {
+  for (const [x, y] of [[84, top + 84], [SHEET.w - 84, top + 84], [84, bottom - 84], [SHEET.w - 84, bottom - 84]]) {
     spark(c, x + Math.sign(1500 - x) * 52, y + Math.sign(2000 - y) * 52, 92, 92);
     c.lineWidth = 4;
     circle(c, 34, x + Math.sign(1500 - x) * 52, y + Math.sign(2000 - y) * 52);
@@ -655,13 +657,13 @@ function caption(c: Ctx, p: Palette, words: Words, sky: Firmament, book: Catalog
   });
 }
 /** Gold in the air, outside the sky so it is never taken for a star. */
-function sparkle(c: Ctx, p: Palette) {
+function sparkle(c: Ctx, p: Palette, { top, bottom }: Reach) {
   const roll = dice(29);
   c.save();
   if (!p.paper) c.globalCompositeOperation = "lighter";
-  for (let i = 0; i < 260; i++) {
-    const x = 150 + roll() * 2700, y = 150 + roll() * 3700, r = 2 + roll() ** 4 * 9;
-    if (Math.hypot(x - C.x, y - C.y) < DIAL.edge + 30 || (y > 3150 && Math.abs(x - 1500) < 1150)) continue;
+  for (let i = 0; i < (260 * (bottom - top)) / SHEET.h; i++) {
+    const x = 150 + roll() * 2700, y = top + 150 + roll() * (bottom - top - 300), r = 2 + roll() ** 4 * 9;
+    if (Math.hypot(x - C.x, y - C.y) < DIAL.edge + 30 || (y > 3150 && y < 3900 && Math.abs(x - 1500) < 1150)) continue;
     halo(c, x, y, r * 5, p.glow[0], 0.5);
     c.fillStyle = p.line;
     c.globalAlpha = 0.35 + roll() * 0.6;
@@ -744,14 +746,14 @@ function disc(c: Ctx, x: number, y: number, r: number, draw: () => void) {
   c.restore();
 }
 /** One line around the sky, one around the sheet, and the words. */
-function lineModel(c: Ctx, sky: Firmament, book: Catalogue, words: Words, p: Palette, milky: ImageData) {
+function lineModel(c: Ctx, sky: Firmament, book: Catalogue, words: Words, p: Palette, milky: ImageData, { top, bottom }: Reach) {
   const { ground, ink } = p.flat;
   c.fillStyle = ground;
-  c.fillRect(0, 0, SHEET.w, SHEET.h);
+  c.fillRect(0, top, SHEET.w, bottom - top);
   disc(c, 1500, 1450, 1080, () => plainSky(c, sky, book, p, milky, false));
   c.strokeStyle = c.fillStyle = ink;
   c.lineWidth = 17;
-  c.strokeRect(140, 140, SHEET.w - 280, SHEET.h - 280);
+  c.strokeRect(140, top + 140, SHEET.w - 280, bottom - top - 280);
   circle(c, 1080, 1500, 1450);
   c.stroke();
   c.textAlign = "center";
@@ -766,10 +768,10 @@ function lineModel(c: Ctx, sky: Firmament, book: Catalogue, words: Words, p: Pal
   [words.when, words.where, words.coordinates].forEach((text, i) => spaced(c, text.toUpperCase(), 1500, 3480 + i * 84, 6));
 }
 /** A page of a star atlas: the names above, the sky with its own names, and a record at the foot. */
-function atlasModel(c: Ctx, sky: Firmament, book: Catalogue, words: Words, p: Palette, milky: ImageData) {
+function atlasModel(c: Ctx, sky: Firmament, book: Catalogue, words: Words, p: Palette, milky: ImageData, { top, bottom }: Reach) {
   const { ground, ink, accent } = p.flat, X = 1500, Y = 2030, r = 1130;
   c.fillStyle = ground;
-  c.fillRect(0, 0, SHEET.w, SHEET.h);
+  c.fillRect(0, top, SHEET.w, bottom - top);
   c.textAlign = "center";
   c.textBaseline = "alphabetic";
   c.fillStyle = accent;
@@ -820,10 +822,10 @@ export function readable(image: Image) {
   return c.getImageData(0, 0, image.width, image.height);
 }
 export interface Material { book: Catalogue; milky: ImageData; paper: Image }
-function watchModel(c: Ctx, sky: Firmament, words: Words, palette: Palette, { book, milky, paper }: Material) {
-  ground(c, palette, paper);
-  engraving(c, palette);
-  sparkle(c, palette);
+function watchModel(c: Ctx, sky: Firmament, words: Words, palette: Palette, { book, milky, paper }: Material, reach: Reach) {
+  ground(c, palette, paper, reach);
+  engraving(c, palette, reach);
+  sparkle(c, palette, reach);
   chain(c);
   watchCase(c, words.hour);
   c.save();
@@ -864,11 +866,14 @@ function watermark(c: Ctx, p: Palette) {
   c.restore();
 }
 /** Draws a frame. A preview always carries the watermark. */
-export function paint(width: number, model: Model, sky: Firmament, words: Words, palette: Palette, material: Material, preview: boolean): Canvas {
-  const c = sheet(width, Math.round((width * SHEET.h) / SHEET.w)), { book, milky } = material;
-  c.scale(width / SHEET.w, width / SHEET.w);
-  if (model === "watch") watchModel(c, sky, words, palette, material);
-  else (model === "line" ? lineModel : atlasModel)(c, sky, book, words, palette, milky);
+export function paint(width: number, height: number, model: Model, sky: Firmament, words: Words, palette: Palette, material: Material, preview: boolean): Canvas {
+  const c = sheet(width, height), { book, milky } = material, scale = width / SHEET.w, spare = height / scale - SHEET.h;
+  if (spare < 0) throw new Error("The sheet is too short for the art");
+  const reach = { top: -spare / 2, bottom: SHEET.h + spare / 2 };
+  c.scale(scale, scale);
+  c.translate(0, spare / 2);
+  if (model === "watch") watchModel(c, sky, words, palette, material, reach);
+  else (model === "line" ? lineModel : atlasModel)(c, sky, book, words, palette, milky, reach);
   if (preview) watermark(c, palette);
   return c.canvas;
 }

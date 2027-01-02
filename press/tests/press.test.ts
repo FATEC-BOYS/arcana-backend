@@ -33,29 +33,39 @@ test("puts the sky where astronomy says it was", () => {
   near(dec, -40, 1e-5);
 });
 test("marks every part of every preview and never the file that was paid", async () => {
-  const COLUMNS = 3, ROWS = 4, width = 900;
+  const COLUMNS = 3, ROWS = 4, width = 848, tall = 1200;
   for (const model of ["watch", "line", "atlas"] as Model[]) for (const palette of Object.keys(PALETTES)) {
     const job = { recipe: { ...recipe, model, palette }, moment };
-    const [seen, clean] = await Promise.all([press({ ...job, kind: "preview", side: 1200 }), press({ ...job, kind: "print", width, dpi: 300 })]);
+    const [seen, clean] = await Promise.all([press({ ...job, kind: "preview", width, height: tall }), press({ ...job, kind: "print", width, height: tall, dpi: 300, format: "png" })]);
     const a = await pixels(seen, width), b = await pixels(clean, width);
-    assert.deepEqual([a.image.width, a.image.height], [900, 1200]);
+    assert.deepEqual([a.image.width, a.image.height], [width, tall]);
     const changed = Array.from({ length: COLUMNS * ROWS }, () => 0);
-    for (let y = 0; y < 1200; y++) for (let x = 0; x < width; x++) {
+    for (let y = 0; y < tall; y++) for (let x = 0; x < width; x++) {
       const i = (y * width + x) * 4, far = Math.abs(a.data[i] - b.data[i]) + Math.abs(a.data[i + 1] - b.data[i + 1]) + Math.abs(a.data[i + 2] - b.data[i + 2]);
-      if (far > 45) changed[Math.floor((y * ROWS) / 1200) * COLUMNS + Math.floor((x * COLUMNS) / width)]++;
+      if (far > 45) changed[Math.floor((y * ROWS) / tall) * COLUMNS + Math.floor((x * COLUMNS) / width)]++;
     }
-    for (const part of changed) assert.ok(part > (300 * 300) / 50, `${model} in ${palette}: ${changed}`);
+    for (const part of changed) assert.ok(part > (width * tall) / COLUMNS / ROWS / 50, `${model} in ${palette}: ${changed}`);
   }
 });
 test("keeps blue out of the art", async () => {
   for (const model of ["watch", "line", "atlas"] as Model[]) for (const palette of Object.keys(PALETTES)) {
-    const { data } = await pixels(await press({ recipe: { ...recipe, model, palette }, moment, kind: "print", width: 600, dpi: 300 }), 600);
+    const { data } = await pixels(await press({ recipe: { ...recipe, model, palette }, moment, kind: "print", width: 600, height: 1067, dpi: 300, format: "png" }), 600);
     let blue = 0;
     for (let i = 0; i < data.length; i += 4) if (data[i + 2] > data[i] + 12) blue++;
     assert.ok(blue < data.length / 4 / 1000, `${model} in ${palette}: ${blue}`);
   }
 });
 test("tells the print shop the size of the file", async () => {
-  const bytes = await press({ recipe, moment, kind: "print", width: 3543, dpi: 300 }), { width, height: tall } = await loadImage(bytes);
-  assert.deepEqual([width, tall, bytes.readUInt16BE(14), bytes.readUInt16BE(16)], [3543, 4724, 300, 300]);
+  const A4 = { kind: "print", width: 2480, height: 3508, dpi: 300 } as const;
+  const [png, pdf] = await Promise.all([press({ recipe, moment, ...A4, format: "png" }), press({ recipe, moment, ...A4, format: "pdf" })]);
+  const image = await loadImage(png), size = png.indexOf("pHYs");
+  // 300 dots per inch are 11811 dots per metre.
+  assert.deepEqual([image.width, image.height, png.readUInt32BE(size + 4), png.readUInt32BE(size + 8), png[size + 12]], [2480, 3508, 11811, 11811, 1]);
+  const text = pdf.toString("latin1"), [, wide, tall] = /MediaBox \[0 0 ([\d.]+) ([\d.]+)\]/.exec(text)!;
+  near((+wide / 72) * 25.4, 210, 0.5);
+  near((+tall / 72) * 25.4, 297, 0.5);
+  // Every object is where the table of the file says.
+  const table = text.slice(+/startxref\n(\d+)/.exec(text)![1]);
+  assert.ok(table.startsWith("xref"));
+  [...table.matchAll(/^(\d{10}) 00000 n/gm)].forEach(([, place], i) => assert.ok(text.startsWith(`${i + 1} 0 obj`, +place)));
 });

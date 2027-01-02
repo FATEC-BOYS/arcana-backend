@@ -25,7 +25,7 @@ serverless por requisição. Docker Compose fornece uma instalação de referên
    na API e no worker. O Pix é estático: quem vende confere o extrato e libera pelo link do e-mail.
 9. O quadro do céu é desenhado pela prensa (`press/`, Node 22.18+), já incluída na imagem Docker. Fora dela,
    rode `npm ci --omit=dev` em press/. PRESS_SLOTS limita os desenhos simultâneos: cada prévia usa cerca de
-   180 MB por meio segundo, e um arquivo de impressão, 290 MB por dois segundos.
+   180 MB por meio segundo, e o A3 em PNG, o maior arquivo, 300 MB por uns seis segundos.
 10. Agende `python -m scripts.maintenance --apply` diariamente, após conferir o dry run inicial.
 
 Configure TLS no proxy, backups/restauração, orçamento no provedor e monitoramento de
