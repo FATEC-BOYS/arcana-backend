@@ -39,6 +39,10 @@ class CardOut(BaseModel):
     arcana: Literal["major", "minor"]
     suit: str | None
     meaning: str
+    reversed: str
+    love: str
+    work: str
+    question: str
 
 
 class SpreadOut(BaseModel):

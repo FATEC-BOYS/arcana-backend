@@ -4,7 +4,7 @@ from pathlib import Path
 from sqlalchemy.orm import Session
 
 from app.db.models import Chunk
-from app.modules.cards.catalog import CARDS
+from app.modules.cards.catalog import CARDS, TEXTS
 from app.rag.documents import get_or_create_document
 from app.rag.evidence import (
     ascendant_tag,
@@ -15,7 +15,6 @@ from app.rag.evidence import (
 )
 
 CORPUS = Path(__file__).parent / "corpus"
-TAROT = json.loads((CORPUS / "tarot.json").read_text(encoding="utf-8"))
 ASTROLOGY = json.loads((CORPUS / "astrology.json").read_text(encoding="utf-8"))
 PLANETS, SIGNS = ASTROLOGY["planets"], ASTROLOGY["signs"]
 SEED_VERSION = "3"
@@ -24,7 +23,7 @@ SEED_VERSION = "3"
 def tarot_entries() -> list[dict]:
     entries = []
     for card in CARDS:
-        id_, name, text = card["id"], card["name"], TAROT[card["id"]]
+        id_, name, text = card["id"], card["name"], TEXTS[card["id"]]
         facets = {
             "upright": (orientation_tag(id_, False), f"{name}, na posição normal: "),
             "reversed": (orientation_tag(id_, True), f"{name}, na posição invertida: "),

@@ -4,10 +4,12 @@ from pydantic import BaseModel, Field, model_validator
 
 from app.core.text import clean_text
 
+QUESTION_MAX = 500
+
 
 class CreateReading(BaseModel):
     kind: Literal["tarot", "astrology"] = "tarot"
-    question: str = Field(min_length=5, max_length=2000)
+    question: str = Field(min_length=5, max_length=QUESTION_MAX)
     spread: Literal["daily", "three_cards"] = "three_cards"
     allow_reversed: bool = True
     chart_id: str | None = Field(None, max_length=36)
@@ -25,7 +27,7 @@ class CreateReading(BaseModel):
 
 
 class MessageInput(BaseModel):
-    question: str = Field(min_length=5, max_length=2000)
+    question: str = Field(min_length=5, max_length=QUESTION_MAX)
 
     @model_validator(mode="after")
     def trim_question(self):

@@ -1,11 +1,10 @@
 from sqlalchemy.orm import Session
 
 from app.db.session import get_engine
-from app.modules.cards.catalog import CARDS
+from app.modules.cards.catalog import CARDS, TEXTS
 from app.rag.evidence import evidence_tags
 from app.rag.ingestion.service import DocumentInput, ingest
 from app.rag.retrieval import search
-from app.rag.seed import TAROT
 
 SKY = {
     "sun": "Can", "moon": "Ari", "mercury": "Leo", "venus": "Gem", "mars": "Tau",
@@ -14,9 +13,9 @@ SKY = {
 
 
 def test_every_card_has_every_facet():
-    assert set(TAROT) == {card["id"] for card in CARDS}
-    texts = [text for card in TAROT.values() for text in card.values()]
-    assert all(set(card) == {"upright", "reversed", "love", "work", "self"} for card in TAROT.values())
+    assert set(TEXTS) == {card["id"] for card in CARDS}
+    texts = [text for card in TEXTS.values() for text in card.values()]
+    assert all(set(card) == {"upright", "reversed", "love", "work", "self"} for card in TEXTS.values())
     assert len(set(texts)) == len(texts) == 78 * 5
 
 

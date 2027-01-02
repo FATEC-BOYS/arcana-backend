@@ -6,7 +6,7 @@ Todos os recursos pessoais exigem Authorization: Bearer ACCESS_TOKEN.
 | Rota | Operações |
 |---|---|
 | /health, /health/ready, /capabilities | GET liveness e banco |
-| /cards, /cards/{id} | GET catálogo e detalhes |
+| /cards, /cards/{id} | GET catálogo e detalhes: meaning (posição normal), reversed, love, work e question |
 | /spreads | GET tipos de tiragem |
 | /auth/register, /auth/login | POST email/password (mín. 10), register também name |
 | /auth/refresh | POST refresh_token |

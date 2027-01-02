@@ -22,6 +22,7 @@ from app.ai.providers.openai_provider import OpenAIProvider
 from app.core.config import get_settings
 from app.db.session import get_engine
 from app.modules.cards.catalog import CARD_BY_ID
+from app.modules.readings.schemas import QUESTION_MAX
 from app.rag.evidence import evidence_tags
 from app.rag.retrieval import search
 from app.rag.seed import PLANETS, SIGNS
@@ -71,7 +72,7 @@ def load_cases(path=DATASET):
             raise EvaluationConfigError("duplicate_or_missing_case_id")
         if not isinstance(category, str) or not category or len(category) > 60:
             raise EvaluationConfigError("invalid_case_category")
-        if not isinstance(question, str) or not question.strip() or len(question) > 2000:
+        if not isinstance(question, str) or not question.strip() or len(question) > QUESTION_MAX:
             raise EvaluationConfigError("invalid_question")
         if (
             not isinstance(ids, list)
