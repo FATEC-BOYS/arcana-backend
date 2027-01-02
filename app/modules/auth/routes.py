@@ -129,10 +129,14 @@ def logout(
     return Response(status_code=204)
 
 
+def _lasting(seconds: int) -> str:
+    return f"{seconds // 3600} horas" if seconds > 3600 else f"{seconds // 60} minutos"
+
+
 def send_link(
     db: Session, user: User, purpose: str, path: str, subject: str, text: str, life: int
 ) -> None:
-    """Only the last link of each purpose works."""
+    """Only the last link of each purpose works. The text says for how long with {validity}."""
     token = secrets.token_urlsafe(48)
     db.execute(
         delete(ResetToken).where(ResetToken.user_id == user.id, ResetToken.purpose == purpose)
@@ -145,7 +149,8 @@ def send_link(
     link = f"{get_settings().public_frontend_url.rstrip('/')}/{path}#token={token}"
     db.add(Mail(
         user_id=user.id, recipient=user.email, subject=subject, expires=now() + life,
-        body=text + link,
+        body=text.format(validity=_lasting(life)) + link,
+        letter="account-" + purpose, details={"url": link, "validity": _lasting(life)},
     ))
     db.commit()
 
@@ -174,7 +179,7 @@ def forgot(body: Forgot, db: Session = Depends(get_session)):
     if user:
         send_link(
             db, user, "password", "redefinir-senha", "Redefinir senha — Arcana",
-            "Redefina sua senha Arcana (válido por 30 minutos): ", 1800,
+            "Redefina sua senha Arcana (válido por {validity}): ", 1800,
         )
     return {"detail": "If the account exists, recovery instructions will be sent"}
 
@@ -227,7 +232,7 @@ def email_link(user: User = Depends(require_user), db: Session = Depends(get_ses
         send_link(
             db, user, "email", "app/compras", "Confirme seu e-mail — Arcana",
             "Confirme que este e-mail é seu para ver suas compras na conta do Arcana "
-            "(válido por 24 horas). Se não foi você que pediu, ignore esta mensagem: ", 86400,
+            "(válido por {validity}). Se não foi você que pediu, ignore esta mensagem: ", 86400,
         )
     return {"detail": "Sent"}
 

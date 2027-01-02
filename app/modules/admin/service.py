@@ -42,11 +42,14 @@ def record(db: Session, user: User, action: str) -> None:
     db.add(AdminEntry(user_id=user.id, action=action))
 
 
-def _warn(db: Session, user: User, subject: str, body: str) -> None:
+def _warn(
+    db: Session, user: User, letter: str, subject: str, body: str, left: int | None = None
+) -> None:
     if get_settings().mail_configured:
         db.add(Mail(
             user_id=user.id, recipient=user.email, subject=subject, expires=now() + MAIL_LIFE,
             body=body + " Se não foi você, troque a senha da conta agora.",
+            letter=letter, details={} if left is None else {"left": str(left)},
         ))
 
 
@@ -113,7 +116,7 @@ def confirm_factor(db: Session, user: User, session: AuthSession, code: str) -> 
     _open(session)
     record(db, user, "factor_on")
     _warn(
-        db, user, "Um celular foi ligado à administração do Arcana",
+        db, user, "admin-phone", "Um celular foi ligado à administração do Arcana",
         "A administração do Arcana agora pede o código de um aplicativo autenticador.",
     )
     db.commit()
@@ -128,8 +131,9 @@ def enter(db: Session, user: User, session: AuthSession, code: str) -> None:
     if _accepted(db, user, factor, code) == "recovery":
         record(db, user, "entered_with_recovery")
         _warn(
-            db, user, "Um código de reserva abriu a administração do Arcana",
+            db, user, "admin-recovery", "Um código de reserva abriu a administração do Arcana",
             f"Um dos seus códigos de reserva foi usado. Restam {len(factor.recovery)}.",
+            left=len(factor.recovery),
         )
     else:
         record(db, user, "entered")

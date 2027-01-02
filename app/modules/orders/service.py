@@ -12,7 +12,7 @@ from app.core.tally import add
 from app.db.models import Mail, Order, User, now, uid
 from app.modules.orders.pix import pix_code
 from app.modules.orders.schemas import NewOrder, Ticket
-from app.modules.sky.schemas import Natal, Recipe
+from app.modules.sky.schemas import Recipe
 from app.modules.sky.service import FILES, draw_print
 
 MAIL_LIFE = 3 * 86400
@@ -21,8 +21,8 @@ MAIL_LIFE = 3 * 86400
 RECIPE: TypeAdapter[Recipe] = TypeAdapter(Recipe)
 
 
-def _called(recipe: Recipe) -> str:
-    return "mapa natal" if isinstance(recipe, Natal) else "quadro do céu"
+def _called(order: Order) -> str:
+    return "mapa natal" if order.recipe["model"] == "natal" else "quadro do céu"
 
 
 def _money(cents: int) -> str:
@@ -52,12 +52,24 @@ def _link(path: str, order: Order, key: str) -> str:
     return f"{get_settings().public_frontend_url.rstrip('/')}/ceu/{path}#{order.id}.{key}"
 
 
-def _mail(db: Session, recipient: str, subject: str, body: str) -> None:
+def _mail(
+    db: Session, order: Order, recipient: str, letter: str, subject: str, body: str, url: str = "",
+) -> None:
     db.add(
         Mail(
             recipient=recipient,
             subject=subject,
             body=body,
+            letter=letter,
+            details={
+                "number": str(order.number),
+                "item": _called(order),
+                "price": _money(order.price_cents),
+                "pix_id": _pix_id(order),
+                "buyer": order.email,
+                "validity": f"{get_settings().order_link_days} dias",
+                "url": url,
+            },
             reply_to=get_settings().seller_email,
             expires=now() + MAIL_LIFE,
         )
@@ -172,11 +184,13 @@ def create_order(db: Session, body: NewOrder) -> Order:
     buyer_key, seller_key = _buyer_key(order), _seller_key(order)
     db.add(order)
     db.flush()
-    price = _money(order.price_cents)
+    price, called = _money(order.price_cents), _called(order)
+    seller_link = _link("liberar", order, seller_key)
+    buyer_link = _link("pedido", order, buyer_key)
     _mail(
-        db, settings.seller_email,
+        db, order, settings.seller_email, "seller-held" if held else "seller-new",
         f"Pedido {order.number}, {price}" + (": espera sua aprovação" if held else ""),
-        f"Pedido {order.number} aberto, {_called(body.recipe)}: {price}, para {order.email}.\n"
+        f"Pedido {order.number} aberto, {called}: {price}, para {order.email}.\n"
         f"Identificador do Pix: {_pix_id(order)}\n\n"
         + (
             "Este e-mail já teve um pedido devolvido. O Pix só aparece para a pessoa "
@@ -184,12 +198,14 @@ def create_order(db: Session, body: NewOrder) -> Order:
             if held
             else "Quando o valor aparecer no extrato do banco, libere o arquivo aqui:\n"
         )
-        + _link("liberar", order, seller_key),
+        + seller_link,
+        seller_link,
     )
     _mail(
-        db, order.email, f"Seu {_called(body.recipe)}, pedido {order.number}",
+        db, order, order.email, "order-held" if held else "order-new",
+        f"Seu {called}, pedido {order.number}",
         f"Este é o endereço do seu pedido {order.number}, de {price}:\n"
-        + _link("pedido", order, buyer_key)
+        + buyer_link
         + (
             "\n\nAntes do pagamento, vamos conferir o pedido. Avisamos por e-mail quando o Pix "
             "estiver pronto."
@@ -197,8 +213,8 @@ def create_order(db: Session, body: NewOrder) -> Order:
             else "\n\nNele você encontra o Pix, avisa que pagou e, depois da conferência, "
             "baixa o arquivo."
         )
-        +
-        "\nSe não foi você que fez este pedido, ignore esta mensagem.",
+        + "\nSe não foi você que fez este pedido, ignore esta mensagem.",
+        buyer_link,
     )
     add(db, {"new:order": 1})
     db.commit()
@@ -218,12 +234,15 @@ def _claim(db: Session, order: Order) -> Order:
     """The person says that the Pix was sent. Nothing is delivered because of it."""
     if order.status == "waiting":
         order.status = "checking"
+        link = _link("liberar", order, _seller_key(order))
         _mail(
-            db, get_settings().seller_email, f"Pedido {order.number}: Pix avisado",
+            db, order, get_settings().seller_email, "seller-paid",
+            f"Pedido {order.number}: Pix avisado",
             f"{order.email} avisou que pagou {_money(order.price_cents)} "
             f"(identificador {_pix_id(order)}).\n\n"
             "Confira no extrato do banco, não em comprovante, e libere aqui:\n"
-            + _link("liberar", order, _seller_key(order)),
+            + link,
+            link,
         )
     db.commit()
     return order
@@ -236,13 +255,14 @@ def release_order(db: Session, ticket: Ticket) -> Order:
         _require(order, "waiting", "checking")
         order.status, order.released_at = "released", now()
         _start_link(order)
+        link = _link("pedido", order, _buyer_key(order))
         _mail(
-            db, order.email, f"Seu céu chegou, pedido {order.number}",
-            "O pagamento foi confirmado. Baixe o arquivo do seu quadro aqui:\n"
-            + _link("pedido", order, _buyer_key(order))
+            db, order, order.email, "order-released", f"Seu céu chegou, pedido {order.number}",
+            f"O pagamento foi confirmado. Baixe o arquivo do seu {_called(order)} aqui:\n" + link
             + f"\n\nO link vale por {get_settings().order_link_days} dias. Se ele vencer, a própria "
             "página manda outro para este e-mail.\n"
-            "Com uma conta no Arcana neste mesmo e-mail, o quadro também fica guardado nela.",
+            "Com uma conta no Arcana neste mesmo e-mail, o arquivo também fica guardado nela.",
+            link,
         )
     db.commit()
     return order
@@ -255,10 +275,11 @@ def approve_order(db: Session, ticket: Ticket) -> Order:
         _require(order, "held")
         # The days before an unpaid order is forgotten are counted from here.
         order.status, order.created_at = "waiting", now()
+        link = _link("pedido", order, _buyer_key(order))
         _mail(
-            db, order.email, f"Pedido {order.number}: o Pix está pronto",
-            f"Conferimos o seu pedido. O Pix de {_money(order.price_cents)} está aqui:\n"
-            + _link("pedido", order, _buyer_key(order)),
+            db, order, order.email, "order-approved", f"Pedido {order.number}: o Pix está pronto",
+            f"Conferimos o seu pedido. O Pix de {_money(order.price_cents)} está aqui:\n" + link,
+            link,
         )
     db.commit()
     return order
@@ -271,7 +292,7 @@ def refund_order(db: Session, ticket: Ticket) -> Order:
         _require(order, "checking", "released")
         order.status = "refunded"
         _mail(
-            db, order.email, f"Pedido {order.number}: valor devolvido",
+            db, order, order.email, "order-refunded", f"Pedido {order.number}: valor devolvido",
             f"Devolvemos {_money(order.price_cents)} para a conta que fez o Pix. "
             "O arquivo deste pedido não está mais disponível.",
         )
@@ -287,10 +308,12 @@ def renew_link(db: Session, ticket: Ticket) -> None:
         raise HTTPException(409, "order_link_valid")
     order.link_turn += 1
     _start_link(order)
+    link = _link("pedido", order, _buyer_key(order))
     _mail(
-        db, order.email, f"Novo link do pedido {order.number}",
-        "Aqui está o novo link do seu quadro:\n" + _link("pedido", order, _buyer_key(order))
+        db, order, order.email, "order-link", f"Novo link do pedido {order.number}",
+        f"Aqui está o novo link do seu {_called(order)}:\n" + link
         + f"\n\nEle vale por {get_settings().order_link_days} dias.",
+        link,
     )
     db.commit()
 

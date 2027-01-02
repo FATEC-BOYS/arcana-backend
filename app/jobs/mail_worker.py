@@ -14,6 +14,7 @@ from app.core.config import get_settings
 from app.core.tally import add
 from app.db.models import Mail, now
 from app.db.session import get_engine
+from app.jobs.mail_templates import render_letter
 
 RETRY_SECONDS, MAX_RETRY_SECONDS = 30, 3600
 
@@ -42,6 +43,9 @@ def process_one():
         if row.reply_to:
             message["Reply-To"] = row.reply_to
         message.set_content(row.body)
+        html = render_letter(row.letter, row.details, settings.public_frontend_url)
+        if html is not None:
+            message.add_alternative(html, subtype="html")
         row.attempts += 1
         # Waits longer after each failure, and never holds the mail behind it.
         row.due = now() + min(RETRY_SECONDS * 4 ** (row.attempts - 1), MAX_RETRY_SECONDS)
@@ -56,6 +60,7 @@ def process_one():
                     json={
                         "from": settings.mail_sender, "to": [row.recipient],
                         "subject": str(message["Subject"]), "text": row.body,
+                        **({"html": html} if html else {}),
                         **({"reply_to": row.reply_to} if row.reply_to else {}),
                     },
                     timeout=15,
