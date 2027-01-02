@@ -60,6 +60,15 @@ class Settings(BaseSettings):
     order_hours: int = Field(default=24, ge=1, le=168)
     order_abandoned_days: int = Field(default=30, ge=1, le=365)
 
+    # The press draws the sky frames in a process of its own.
+    press_node: str = "node"
+    press_dir: str = "press"
+    press_slots: int = Field(default=2, ge=1, le=16)
+    press_timeout_seconds: int = Field(default=30, ge=5, le=120)
+    # Nobody gets a clean or a large picture before paying, so the limit itself has a ceiling.
+    preview_max_side: int = Field(default=1200, ge=400, le=1200)
+    preview_attempt_limit: int = Field(default=300, ge=1, le=10000)
+
     @property
     def mail_sender(self) -> str | None:
         return self.mail_from or self.smtp_from

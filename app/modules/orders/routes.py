@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from sqlalchemy.orm import Session
 
 from app.core.captcha import verify_captcha
@@ -11,11 +11,13 @@ from app.modules.orders.service import (
     create_order,
     offer_view,
     open_order,
+    order_file,
     order_view,
     release_order,
     review_order,
     review_view,
 )
+from app.modules.sky.service import PressFailure
 
 router = APIRouter()
 
@@ -50,6 +52,17 @@ def opened(ticket: Ticket, db: Session = Depends(get_session)):
 @router.post("/paid", response_model=OrderOut, dependencies=[Depends(visits)])
 def paid(ticket: Ticket, db: Session = Depends(get_session)):
     return order_view(claim_payment(db, ticket))
+
+
+@router.post(
+    "/file", dependencies=[Depends(visits)], response_class=Response,
+    responses={200: {"content": {"image/jpeg": {}}}},
+)
+def file(ticket: Ticket, db: Session = Depends(get_session)):
+    try:
+        return Response(order_file(db, ticket), media_type="image/jpeg")
+    except PressFailure:
+        raise HTTPException(503, "press_unavailable") from None
 
 
 @router.post("/review", response_model=ReviewOut, dependencies=[Depends(visits)])

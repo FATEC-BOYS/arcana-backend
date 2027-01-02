@@ -1,33 +1,8 @@
-from datetime import date
-from typing import Annotated, Literal
+from typing import Literal
 
-from pydantic import AfterValidator, BaseModel, ConfigDict, EmailStr, Field
+from pydantic import BaseModel, EmailStr, Field
 
-from app.modules.encounters.schemas import valid_timezone
-
-Name = Annotated[str, Field(pattern=r"^[a-z]{1,20}$")]
-
-
-class Place(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-    label: str = Field(min_length=1, max_length=160)
-    latitude: float = Field(ge=-90, le=90)
-    longitude: float = Field(ge=-180, le=180)
-    timezone: Annotated[str, Field(min_length=1, max_length=64), AfterValidator(valid_timezone)]
-
-
-class Recipe(BaseModel):
-    """What the person chose: enough to draw the same frame again."""
-
-    model_config = ConfigDict(extra="forbid")
-    model: Name
-    palette: Name
-    date: date
-    time: str | None = Field(pattern=r"^([01]\d|2[0-3]):[0-5]\d$")
-    second: bool
-    place: Place
-    title: str = Field(max_length=80)
-    names: str = Field(max_length=80)
+from app.modules.sky.schemas import Recipe
 
 
 class NewOrder(BaseModel):

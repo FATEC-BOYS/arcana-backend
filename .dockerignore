@@ -6,3 +6,4 @@ __pycache__
 .pytest_cache
 knowledge/raw
 knowledge/processed
+**/node_modules

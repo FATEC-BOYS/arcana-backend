@@ -11,3 +11,4 @@ build/
 dist/
 knowledge/raw/
 knowledge/processed/
+node_modules/
