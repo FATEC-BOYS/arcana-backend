@@ -22,6 +22,8 @@ class Settings(BaseSettings):
     llm_model: str = "gpt-4.1-mini"
     embedding_model: str = "text-embedding-3-small"
     moderation_model: str = "omni-moderation-latest"
+    # Local hour at which the night of the nameless card ends and another card may be turned.
+    night_ends_hour: int = Field(default=6, ge=0, le=23)
     daily_reading_limit: int = Field(default=20, ge=1, le=1000)
     max_messages_per_reading: int = Field(default=30, ge=1, le=100)
     auth_window_seconds: int = Field(default=900, ge=60, le=86400)

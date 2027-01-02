@@ -3,7 +3,7 @@ import json
 from langgraph.graph import END, START, StateGraph
 
 from app.ai.observability import RunTrace
-from app.ai.prompts.templates import INTERPRETER, REVIEWER
+from app.ai.prompts.templates import INTERPRETER, PORTRAIT, REVIEWER
 from app.ai.schemas.state import Interpretation, ReadingState, Review
 from app.rag.citations import validate_citations
 
@@ -21,8 +21,9 @@ def build_reading_graph(provider, *, trace: RunTrace | None = None):
 
     def interpret_step(state):
         payload = {**state["payload"], "feedback": state.get("review", {}).get("feedback", "")}
+        portrait = payload["facts"].get("spread") == "portrait"
         answer = provider.structured(
-            system=INTERPRETER, payload=json.dumps(payload), schema=Interpretation
+            system=INTERPRETER + PORTRAIT if portrait else INTERPRETER, payload=json.dumps(payload), schema=Interpretation
         ).model_dump()
         allowed_sources = {s["source_id"] for s in payload["sources"]}
         if not validate_citations(answer["source_ids"], allowed_sources):

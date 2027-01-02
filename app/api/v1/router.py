@@ -4,6 +4,7 @@ from app.modules.astrology.routes import router as astrology
 from app.modules.auth.routes import router as auth
 from app.modules.cards.routes import router as cards
 from app.modules.conversations.routes import router as conversations
+from app.modules.encounters.routes import router as encounters
 from app.modules.health.routes import router as health
 from app.modules.journal.routes import router as journal
 from app.modules.readings.routes import router as readings
@@ -21,5 +22,6 @@ for child, prefix, tag in [
     (readings, "/readings", "readings"),
     (conversations, "/readings", "conversations"),
     (journal, "/journal", "journal"),
+    (encounters, "/encounters", "encounters"),
 ]:
     router.include_router(child, prefix=prefix, tags=[tag])

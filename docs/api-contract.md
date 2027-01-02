@@ -27,6 +27,16 @@ Todos os recursos pessoais exigem Authorization: Bearer ACCESS_TOKEN.
 | /readings/{id}/events | GET SSE com Last-Event-ID |
 | /journal | GET notas; favorites_only opcional |
 | /journal/{reading_id} | GET, PUT note/favorite, DELETE |
+| /encounters | GET arcanos encontrados, carta da noite e retrato; POST vira a carta da noite |
+| /encounters/visitor | POST carta real para quem não tem conta (público, nada é gravado) |
+| /encounters/{card_id} | PUT words, o que a pessoa escreveu sobre a carta (até 280) |
+| /encounters/portrait | POST (202) retrato depois de todos os arcanos maiores |
+
+A carta sem nome: uma carta por noite, sem repetir. `timezone` (IANA) é obrigatório; a noite vira em
+NIGHT_ENDS_HOUR no horário local, e repetir o POST na mesma noite devolve a mesma carta. O visitante
+recebe `claim`, assinado e válido por 24 horas: enviado no POST /encounters depois do cadastro, guarda
+aquela carta. O retrato é uma leitura comum (fila, proteção, revisão, conversa e cota); se for barrado
+por `guard_*`, a pessoa pode reescrever suas palavras e pedir de novo.
 
 POST /readings: Idempotency-Key header obrigatório (8–128 caracteres).
 Tarot: {"kind":"tarot","question":"Como refletir sobre trabalho?","spread":"three_cards",

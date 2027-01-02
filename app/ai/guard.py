@@ -6,7 +6,7 @@ from typing import Literal
 
 from pydantic import BaseModel
 
-from app.ai.prompts.templates import GUARD, INTERPRETER, REVIEWER
+from app.ai.prompts.templates import GUARD, INTERPRETER, PORTRAIT, REVIEWER
 
 BLOCKED_PREFIX = "guard_"
 # Moderation categories that decide on their own. The others only make sense in context, such as
@@ -63,7 +63,7 @@ def _words(text: str) -> list[str]:
 
 def leaks_instructions(text: str) -> bool:
     answer = f" {' '.join(_words(text))} "
-    for prompt in (INTERPRETER, REVIEWER, GUARD):
+    for prompt in (INTERPRETER, PORTRAIT, REVIEWER, GUARD):
         words = _words(prompt)
         for i in range(len(words) - LEAK_WORDS + 1):
             if f" {' '.join(words[i : i + LEAK_WORDS])} " in answer:

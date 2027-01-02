@@ -122,7 +122,11 @@ def process_one(provider_factory=OpenAIProvider) -> bool:
             )
             with trace.step("guard_question", provider=provider):
                 previous = [row.question, *(x.question for x in reversed(history))] if message else []
-                check_question(provider, question, previous)
+                # What the person wrote about each card reaches the model too, so it is checked too.
+                words = [] if message else [
+                    card["words"] for card in row.facts.get("cards", []) if card.get("words")
+                ]
+                check_question(provider, "\n".join([question, *words]), previous)
             with trace.step("retrieval", provider=provider):
                 embedded = db.scalar(
                     select(Chunk.id)

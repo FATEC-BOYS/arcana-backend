@@ -1,12 +1,13 @@
 # Modelo de dados — Arcana
 
-15 entidades. Esquema definido em app/db/models.py, aplicado pelas migrações Alembic.
+16 entidades. Esquema definido em app/db/models.py, aplicado pelas migrações Alembic.
 
 ```mermaid
 erDiagram
     USER ||--o{ BIRTH_CHART : possui
     USER ||--o{ READING : consulta
     USER ||--o{ USAGE_BUCKET : contabiliza
+    USER ||--o{ ENCOUNTER : encontra
     BIRTH_CHART o|--o{ READING : fundamenta
     READING ||--o{ MESSAGE : conversa
     READING ||--o| JOURNAL_ENTRY : registra
@@ -26,8 +27,12 @@ Chunk tem documento obrigatório e posição única. Versões antigas mantêm se
 vetores; apenas a versão ativa participa da busca. A ingestão rejeita mudanças na mesma
 versão. Citações históricas continuam armazenadas com seu texto na interpretação.
 
-AuthSession, ResetToken, Mail e RateBucket completam as 15 entidades de infraestrutura.
+AuthSession, ResetToken, Mail e RateBucket completam as 16 entidades de infraestrutura.
 Cartas permanecem no catálogo em código e são copiadas no snapshot da tiragem.
+
+Encounter tem chave usuário/carta e uma linha por noite (única): a carta sem nome. `words` é o que
+a pessoa escreveu sobre a carta e entra no retrato final, uma Reading com `facts.spread`
+`portrait`.
 
 UsageBucket tem chave usuário/dia UTC/tipo; excluir leitura não apaga consumo.
 Message possui sequência única por leitura. GenerationRun inclui erro, tokens de chat e

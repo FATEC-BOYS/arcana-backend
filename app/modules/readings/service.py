@@ -37,6 +37,14 @@ def reading_view(row):
     }
 
 
+def queue_reading(db: Session, row: Reading) -> None:
+    """Stores the reading with the job that interprets it; the caller commits both together."""
+    db.add(row)
+    db.flush()
+    db.add(Job(reading_id=row.id))
+    db.add(Event(reading_id=row.id, name="pending", data={"kind": row.kind}))
+
+
 def create_reading(db: Session, user: User, body: CreateReading, key: str):
     request_hash = hashlib.sha256(body.model_dump_json().encode()).hexdigest()
     # Serialize per-user quota/idempotency updates in PostgreSQL.
@@ -79,11 +87,8 @@ def create_reading(db: Session, user: User, body: CreateReading, key: str):
         question=body.question,
         facts=facts,
     )
-    db.add(row)
     try:
-        db.flush()
-        db.add(Job(reading_id=row.id))
-        db.add(Event(reading_id=row.id, name="pending", data={"kind": row.kind}))
+        queue_reading(db, row)
         db.commit()
     except IntegrityError:
         db.rollback()

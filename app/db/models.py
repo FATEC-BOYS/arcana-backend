@@ -126,6 +126,20 @@ class Message(Base):
     created_at: Mapped[int] = mapped_column(default=now)
 
 
+class Encounter(Base):
+    """A major arcana found on one night, and what the person wrote about it."""
+
+    __tablename__ = "encounters"
+    __table_args__ = (UniqueConstraint("user_id", "night", name="uq_encounter_night"),)
+    user_id: Mapped[str] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
+    )
+    card_id: Mapped[str] = mapped_column(String(40), primary_key=True)
+    night: Mapped[str] = mapped_column(String(10))
+    words: Mapped[str] = mapped_column(Text, default="")
+    created_at: Mapped[int] = mapped_column(default=now)
+
+
 class JournalEntry(Base):
     __tablename__ = "journal_entries"
     __table_args__ = (UniqueConstraint("reading_id"),)

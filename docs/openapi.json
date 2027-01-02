@@ -1477,6 +1477,223 @@
           }
         }
       }
+    },
+    "/api/v1/encounters": {
+      "get": {
+        "tags": [
+          "encounters"
+        ],
+        "summary": "Encounters",
+        "operationId": "encounters_api_v1_encounters_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "timezone",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "title": "Timezone"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EncountersOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "encounters"
+        ],
+        "summary": "Turn",
+        "operationId": "turn_api_v1_encounters_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Turn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EncountersOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/encounters/visitor": {
+      "post": {
+        "tags": [
+          "encounters"
+        ],
+        "summary": "Visitor",
+        "operationId": "visitor_api_v1_encounters_visitor_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Night"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VisitorCardOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/encounters/portrait": {
+      "post": {
+        "tags": [
+          "encounters"
+        ],
+        "summary": "Portrait",
+        "operationId": "portrait_api_v1_encounters_portrait_post",
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReadingOut"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/encounters/{card_id}": {
+      "put": {
+        "tags": [
+          "encounters"
+        ],
+        "summary": "Words",
+        "operationId": "words_api_v1_encounters__card_id__put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "card_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Card Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Words"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EncounterOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1636,8 +1853,97 @@
         ],
         "title": "CreateReading"
       },
+      "EncounterOut": {
+        "properties": {
+          "card_id": {
+            "type": "string",
+            "title": "Card Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "night": {
+            "type": "string",
+            "title": "Night"
+          },
+          "words": {
+            "type": "string",
+            "title": "Words"
+          }
+        },
+        "type": "object",
+        "required": [
+          "card_id",
+          "name",
+          "night",
+          "words"
+        ],
+        "title": "EncounterOut"
+      },
+      "EncountersOut": {
+        "properties": {
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "found": {
+            "items": {
+              "$ref": "#/components/schemas/EncounterOut"
+            },
+            "type": "array",
+            "title": "Found"
+          },
+          "tonight": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EncounterOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "next_night_at": {
+            "type": "integer",
+            "title": "Next Night At"
+          },
+          "portrait_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Portrait Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "total",
+          "found",
+          "tonight",
+          "next_night_at",
+          "portrait_id"
+        ],
+        "title": "EncountersOut"
+      },
       "Forgot": {
         "properties": {
+          "captcha_token": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2048
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Captcha Token"
+          },
           "email": {
             "type": "string",
             "format": "email",
@@ -1715,6 +2021,18 @@
       },
       "Login": {
         "properties": {
+          "captcha_token": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2048
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Captcha Token"
+          },
           "email": {
             "type": "string",
             "format": "email",
@@ -1812,6 +2130,21 @@
           "created_at"
         ],
         "title": "MessageOut"
+      },
+      "Night": {
+        "properties": {
+          "timezone": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Timezone"
+          }
+        },
+        "type": "object",
+        "required": [
+          "timezone"
+        ],
+        "title": "Night"
       },
       "ProfileUpdate": {
         "properties": {
@@ -1932,6 +2265,18 @@
       },
       "Register": {
         "properties": {
+          "captcha_token": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2048
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Captcha Token"
+          },
           "email": {
             "type": "string",
             "format": "email",
@@ -2030,6 +2375,33 @@
         ],
         "title": "TokenOut"
       },
+      "Turn": {
+        "properties": {
+          "timezone": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Timezone"
+          },
+          "claim": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Claim"
+          }
+        },
+        "type": "object",
+        "required": [
+          "timezone"
+        ],
+        "title": "Turn"
+      },
       "UserOut": {
         "properties": {
           "id": {
@@ -2092,6 +2464,48 @@
           "type"
         ],
         "title": "ValidationError"
+      },
+      "VisitorCardOut": {
+        "properties": {
+          "card_id": {
+            "type": "string",
+            "title": "Card Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "claim": {
+            "type": "string",
+            "title": "Claim"
+          },
+          "next_night_at": {
+            "type": "integer",
+            "title": "Next Night At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "card_id",
+          "name",
+          "claim",
+          "next_night_at"
+        ],
+        "title": "VisitorCardOut"
+      },
+      "Words": {
+        "properties": {
+          "words": {
+            "type": "string",
+            "maxLength": 280,
+            "title": "Words"
+          }
+        },
+        "type": "object",
+        "required": [
+          "words"
+        ],
+        "title": "Words"
       }
     },
     "securitySchemes": {
