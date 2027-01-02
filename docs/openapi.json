@@ -2199,6 +2199,13 @@
             ],
             "title": "Suit"
           },
+          "keywords": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Keywords"
+          },
           "meaning": {
             "type": "string",
             "title": "Meaning"
@@ -2226,6 +2233,7 @@
           "name",
           "arcana",
           "suit",
+          "keywords",
           "meaning",
           "reversed",
           "love",

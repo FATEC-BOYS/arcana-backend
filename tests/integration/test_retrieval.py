@@ -14,8 +14,11 @@ SKY = {
 
 def test_every_card_has_every_facet():
     assert set(TEXTS) == {card["id"] for card in CARDS}
-    texts = [text for card in TEXTS.values() for text in card.values()]
-    assert all(set(card) == {"upright", "reversed", "love", "work", "self"} for card in TEXTS.values())
+    facets = ("upright", "reversed", "love", "work", "self")
+    texts = [card[facet] for card in TEXTS.values() for facet in facets]
+    assert all(set(card) == {*facets, "keywords"} for card in TEXTS.values())
+    assert all(len(set(card["keywords"])) == 3 for card in TEXTS.values())
+    assert len({tuple(sorted(card["keywords"])) for card in TEXTS.values()}) == 78
     assert len(set(texts)) == len(texts) == 78 * 5
 
 
