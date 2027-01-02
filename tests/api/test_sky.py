@@ -38,7 +38,7 @@ def test_preview_is_small_whatever_is_asked(client):
     seen = client.post("/api/v1/sky/preview", json=RECIPE)
     assert seen.status_code == 200, seen.text
     assert seen.headers["content-type"] == "image/webp"
-    assert webp_size(seen.content) == (900, 1200)
+    assert webp_size(seen.content) == (848, 1200)
     for extra in ({"side": 4000}, {"kind": "print"}, {"palette": "night"}, {"model": "../watch"}):
         assert client.post("/api/v1/sky/preview", json={**RECIPE, **extra}).status_code == 422
     with pytest.raises(ValidationError):

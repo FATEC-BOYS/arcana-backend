@@ -1877,7 +1877,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Ticket"
+                "$ref": "#/components/schemas/FileTicket"
               }
             }
           },
@@ -1887,6 +1887,8 @@
           "200": {
             "description": "Successful Response",
             "content": {
+              "application/pdf": {},
+              "image/png": {},
               "image/jpeg": {}
             }
           },
@@ -2423,6 +2425,40 @@
           "portrait_id"
         ],
         "title": "EncountersOut"
+      },
+      "FileTicket": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 36,
+            "minLength": 1,
+            "title": "Id"
+          },
+          "key": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 20,
+            "title": "Key"
+          },
+          "file": {
+            "type": "string",
+            "enum": [
+              "a4-pdf",
+              "a4-png",
+              "a3-pdf",
+              "a3-png",
+              "story"
+            ],
+            "title": "File"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "key",
+          "file"
+        ],
+        "title": "FileTicket"
       },
       "Forgot": {
         "properties": {

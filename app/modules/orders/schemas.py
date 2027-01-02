@@ -16,6 +16,10 @@ class Ticket(BaseModel):
     key: str = Field(min_length=20, max_length=64)
 
 
+class FileTicket(Ticket):
+    file: Literal["a4-pdf", "a4-png", "a3-pdf", "a3-png", "story"]
+
+
 class OfferOut(BaseModel):
     available: bool
     price_cents: int

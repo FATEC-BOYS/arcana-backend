@@ -1,16 +1,17 @@
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { GlobalFonts, loadImage } from "@napi-rs/canvas";
+import { pdf, sized } from "./files.ts";
 import { firmament, type Catalogue } from "./firmament.ts";
-import { paint, PALETTES, readable, SHEET, type Material, type Model, type Words } from "./frame.paint.ts";
+import { paint, PALETTES, readable, type Material, type Model, type Words } from "./frame.paint.ts";
 
 export interface Recipe {
   model: Model; palette: string; date: string; /** Null when nobody knows the hour. */ time: string | null;
   place: { label: string; latitude: number; longitude: number }; title: string; names: string;
 }
 export type Job = { recipe: Recipe; /** The instant of the sky, in UTC. */ moment: string } & (
-  | { kind: "preview"; /** Longest side, in pixels. */ side: number }
-  | { kind: "print"; width: number; dpi: number }
+  | { kind: "preview"; /** In pixels, as everything here. */ width: number; height: number }
+  | { kind: "print"; width: number; height: number; dpi: number; format: "png" | "pdf" | "jpeg" }
 );
 const PREVIEW_QUALITY = 84, PRINT_QUALITY = 95;
 /** Each file with its family. The decorative letters have no extended set. */
@@ -51,14 +52,9 @@ function words({ date, time, place, title, names }: Recipe): Words {
 export async function press(job: Job): Promise<Buffer> {
   fonts();
   const { recipe } = job, { latitude, longitude } = recipe.place, preview = job.kind === "preview";
-  const width = preview ? Math.floor((job.side * SHEET.w) / SHEET.h) : job.width;
-  const canvas = paint(width, recipe.model, firmament(new Date(job.moment), latitude, longitude), words(recipe), PALETTES[recipe.palette], await gather(), preview);
+  const canvas = paint(job.width, job.height, recipe.model, firmament(new Date(job.moment), latitude, longitude), words(recipe), PALETTES[recipe.palette], await gather(), preview);
   if (preview) return canvas.encode("webp", PREVIEW_QUALITY);
-  const bytes = await canvas.encode("jpeg", PRINT_QUALITY);
-  // The header says how many dots fit in an inch, so the print shop opens it in the right size.
-  if (bytes.toString("latin1", 6, 10) !== "JFIF") throw new Error("The picture has no header for its size");
-  bytes[13] = 1;
-  bytes.writeUInt16BE(job.dpi, 14);
-  bytes.writeUInt16BE(job.dpi, 16);
-  return bytes;
+  if (job.format === "png") return sized(await canvas.encode("png"), job.dpi);
+  const picture = await canvas.encode("jpeg", PRINT_QUALITY);
+  return job.format === "pdf" ? pdf(picture, job.width, job.height, job.dpi) : picture;
 }

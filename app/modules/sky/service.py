@@ -4,15 +4,37 @@ import json
 import logging
 import subprocess
 import threading
+from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal
 
 from app.core.config import get_settings
 from app.modules.sky.schemas import Recipe
 
 logger = logging.getLogger(__name__)
-# The file for the wall: 30 by 40 centimetres, at 300 dots per inch.
-PRINT = {"width": 3543, "dpi": 300}
+# Sides of the paper of series A, whose proportion the preview has too.
+A4, A3 = (2480, 3508), (3508, 4961)
+
+
+@dataclass(frozen=True)
+class File:
+    """One of the files that come with an order, in pixels at 300 dots per inch."""
+
+    size: tuple[int, int]
+    format: Literal["png", "pdf", "jpeg"]
+
+    @property
+    def media_type(self) -> str:
+        return "application/pdf" if self.format == "pdf" else f"image/{self.format}"
+
+
+FILES = {
+    "a4-pdf": File(A4, "pdf"), "a4-png": File(A4, "png"),
+    "a3-pdf": File(A3, "pdf"), "a3-png": File(A3, "png"),
+    "story": File((1080, 1920), "jpeg"),
+}
+DPI = 300
 
 
 class PressFailure(Exception):
@@ -48,9 +70,16 @@ def _press(recipe: Recipe, job: dict) -> bytes:
 
 def draw_preview(recipe: Recipe) -> bytes:
     """What anyone may see: small, and with the watermark in the pixels."""
-    return _press(recipe, {"kind": "preview", "side": get_settings().preview_max_side})
+    tall = get_settings().preview_max_side
+    return _press(
+        recipe, {"kind": "preview", "width": tall * A4[0] // A4[1], "height": tall}
+    )
 
 
-def draw_print(recipe: Recipe) -> bytes:
+def draw_print(recipe: Recipe, file: File) -> bytes:
     """The clean file. Call it only for an order that was paid."""
-    return _press(recipe, {"kind": "print", **PRINT})
+    width, height = file.size
+    return _press(
+        recipe,
+        {"kind": "print", "width": width, "height": height, "dpi": DPI, "format": file.format},
+    )

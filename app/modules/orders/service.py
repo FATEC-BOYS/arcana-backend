@@ -7,9 +7,9 @@ from sqlalchemy.orm import Session
 from app.core.config import get_settings
 from app.db.models import Mail, Order, now
 from app.modules.orders.pix import pix_code
-from app.modules.orders.schemas import NewOrder, Ticket
+from app.modules.orders.schemas import FileTicket, NewOrder, Ticket
 from app.modules.sky.schemas import Recipe
-from app.modules.sky.service import draw_print
+from app.modules.sky.service import FILES, draw_print
 
 MAIL_LIFE = 3 * 86400
 
@@ -215,7 +215,7 @@ def open_order(db: Session, ticket: Ticket) -> Order:
     return _find(db, ticket)
 
 
-def order_file(db: Session, ticket: Ticket) -> bytes:
+def order_file(db: Session, ticket: FileTicket) -> bytes:
     """The clean picture leaves the server only after the payment was confirmed."""
     order = _find(db, ticket)
     if order.status != "released":
@@ -223,7 +223,7 @@ def order_file(db: Session, ticket: Ticket) -> bytes:
     recipe = Recipe.model_validate(order.recipe)
     # The drawing takes a while: the connection goes back before it starts.
     db.close()
-    return draw_print(recipe)
+    return draw_print(recipe, FILES[ticket.file])
 
 
 def review_order(db: Session, ticket: Ticket) -> Order:
