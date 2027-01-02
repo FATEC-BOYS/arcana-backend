@@ -16,7 +16,7 @@ Todos os recursos pessoais exigem Authorization: Bearer ACCESS_TOKEN.
 | /auth/delete-account | POST (204, conta) password; apaga a conta e o que é dela, 403 `wrong_password`. Os pedidos ficam |
 | /auth/email-link | POST (202, conta) manda o link que confirma o e-mail |
 | /auth/confirm-email | POST (204, conta) token; 403 `other_account` se o link é de outra conta |
-| /me/usage | GET cotas e próximo reset UTC |
+| /me/usage | GET cotas, perguntas por leitura e próximo reset, à meia-noite de REPORT_TIMEZONE |
 | /me | GET, PATCH name |
 | /astrology/charts | POST nascimento, GET histórico |
 | /astrology/charts/{id} | GET mapa do proprietário, DELETE se não vinculado |

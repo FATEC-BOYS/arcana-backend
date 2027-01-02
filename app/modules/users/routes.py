@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
 from app.core.security import require_user
+from app.core.usage import daily_limits, day_ends, day_of
 from app.db.models import UsageBucket, User, now
 from app.db.session import get_session
 from app.modules.auth.routes import UserOut
@@ -33,27 +34,23 @@ def update(
 @router.get("/usage")
 def usage(user: User = Depends(require_user), db: Session = Depends(get_session)):
     settings = get_settings()
-    day = now() // 86400
+    day = day_of(now())
     rows = {
         row.kind: row.count
         for row in db.scalars(
             select(UsageBucket).where(UsageBucket.user_id == user.id, UsageBucket.day == day)
         )
     }
-    limits = {
-        "reading": settings.daily_reading_limit,
-        "chart": settings.daily_chart_limit,
-        "message": settings.daily_message_limit,
-    }
     return {
-        "resets_at": (day + 1) * 86400,
-        "timezone": "UTC",
+        "resets_at": day_ends(day),
+        "timezone": settings.report_timezone,
+        "messages_per_reading": settings.max_messages_per_reading,
         "quotas": {
             kind: {
                 "used": rows.get(kind, 0),
                 "limit": limit,
                 "remaining": max(0, limit - rows.get(kind, 0)),
             }
-            for kind, limit in limits.items()
+            for kind, limit in daily_limits().items()
         },
     }

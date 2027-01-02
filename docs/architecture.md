@@ -44,8 +44,8 @@ Eventos persistidos são de estado, sem raciocínio interno. Resultado é consul
 
 Tokens opacos de alta entropia, somente hashes no banco; senhas Argon2. Autorização por
 proprietário em cada recurso. Rate limit de autenticação por IP com hash HMAC. Limites de
-leituras, mapas e mensagens por dia UTC; mensagens também têm limite por tiragem.
-Cotas persistem após exclusão de recursos e são reservadas sob lock por usuário. Configure proxy confiável explicitamente.
+leituras, mapas e mensagens por dia de REPORT_TIMEZONE; mensagens também têm limite por tiragem.
+Falha nossa devolve o uso ao dia de origem; pergunta barrada pela proteção, não. Cotas persistem após exclusão de recursos e são reservadas sob lock por usuário. Configure proxy confiável explicitamente.
 Cache-Control no-store e validações sem eco de valores de senha/dados privados.
 Sem logs de acesso no comando Docker; não adicionar prompts/diário aos logs.
 Recuperação usa outbox com conteúdo privado temporário, apagado no envio ou expiração.

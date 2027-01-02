@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 from app.ai.guard import GuardDecision
 from app.ai.prompts.templates import PORTRAIT
 from app.ai.schemas.state import Interpretation
+from app.core.config import get_settings
 from app.db.models import Encounter
 from app.db.session import get_engine
 from app.jobs.worker import process_one
@@ -77,6 +78,39 @@ def test_changing_the_timezone_does_not_give_a_card_for_every_clock(client, auth
     assert len(state["found"]) == 1
 
 
+def test_going_east_does_not_bring_the_next_night_sooner(client, auth, clock):
+    clock.at = datetime(2026, 3, 11, 12, tzinfo=UTC)
+    first = turn(client, auth).json()
+    # Six in the morning there, while the night of who turned the card still has hours to go.
+    clock.forward(hours=5)
+    east = turn(client, auth, timezone="Pacific/Kiritimati").json()
+    assert (east["tonight"], east["next_night_at"]) == (first["tonight"], first["next_night_at"])
+    clock.at = datetime.fromtimestamp(first["next_night_at"], UTC)
+    assert len(turn(client, auth, timezone="Pacific/Kiritimati").json()["found"]) == 2
+
+
+def test_visitor_has_one_card_until_the_server_says_the_night_ended(client, clock):
+    def ask(**more):
+        return client.post(URL + "/visitor", json={**ZONE, **more})
+
+    first = ask().json()
+    for more in ({}, {"timezone": "Pacific/Kiritimati"}):
+        assert ask(claim=first["claim"], **more).json() == first
+    clock.at = datetime.fromtimestamp(first["next_night_at"], UTC)
+    assert ask(claim=first["claim"]).json()["next_night_at"] == clock() + 86400
+    # A claim that nobody signed is only ignored: who came for a card still has one.
+    assert ask(claim="x").status_code == 200
+
+
+def test_cards_for_visitors_of_one_address_have_a_ceiling(client, clock, monkeypatch):
+    monkeypatch.setattr(get_settings(), "visitor_card_attempt_limit", 1)
+    kept = client.post(URL + "/visitor", json=ZONE).json()
+    assert client.post(URL + "/visitor", json=ZONE).status_code == 429
+    # Seeing the same card again is not another one.
+    again = client.post(URL + "/visitor", json={**ZONE, "claim": kept["claim"]})
+    assert again.json() == kept
+
+
 def test_all_major_arcana_once_then_there_is_nothing_left(client, auth, clock):
     state = find_all(client, auth, clock)
     assert {x["card_id"] for x in state["found"]} == set(service.MAJOR_IDS)
@@ -98,9 +132,12 @@ def test_visitor_card_is_kept_after_creating_the_diary(client, auth, clock):
 
 def test_rejects_forged_and_expired_claims_and_unknown_timezones(client, auth, clock):
     claim = client.post(URL + "/visitor", json=ZONE).json()["claim"]
-    card_id, expires, signature = claim.split(".")
+    card_id, expires, ends, signature = claim.split(".")
     other = next(x for x in service.MAJOR_IDS if x != card_id)
-    for forged in (f"{other}.{expires}.{signature}", f"{card_id}.9{expires}.{signature}", "x", "é.1."):
+    for forged in (
+        f"{other}.{expires}.{ends}.{signature}", f"{card_id}.9{expires}.{ends}.{signature}",
+        f"{card_id}.{expires}.9{ends}.{signature}", "x", "é.1.", f"{card_id}.².1.x",
+    ):
         assert turn(client, auth, claim=forged).status_code == 422
     clock.forward(days=1)
     assert turn(client, auth, claim=claim).status_code == 422

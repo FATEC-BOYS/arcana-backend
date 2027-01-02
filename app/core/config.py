@@ -24,7 +24,7 @@ class Settings(BaseSettings):
     moderation_model: str = "omni-moderation-latest"
     # Local hour at which the night of the nameless card ends and another card may be turned.
     night_ends_hour: int = Field(default=6, ge=0, le=23)
-    daily_reading_limit: int = Field(default=20, ge=1, le=1000)
+    daily_reading_limit: int = Field(default=5, ge=1, le=1000)
     max_messages_per_reading: int = Field(default=30, ge=1, le=100)
     auth_window_seconds: int = Field(default=900, ge=60, le=86400)
     auth_attempt_limit: int = Field(default=20, ge=1, le=10000)
@@ -77,6 +77,8 @@ class Settings(BaseSettings):
     # AUTH_WINDOW_SECONDS, and calls of everyone in a day.
     care_attempt_limit: int = Field(default=120, ge=1, le=10000)
     daily_care_call_limit: int = Field(default=200, ge=1, le=100000)
+    # Cards of the night for who has no account, from one address in each AUTH_WINDOW_SECONDS.
+    visitor_card_attempt_limit: int = Field(default=120, ge=1, le=10000)
     visit_attempt_limit: int = Field(default=300, ge=1, le=100000)
     # Where a day starts in the numbers of the house.
     report_timezone: str = "America/Sao_Paulo"

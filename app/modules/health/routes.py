@@ -36,5 +36,5 @@ def capabilities():
         "ai_configured": settings.ai_configured,
         "password_recovery_configured": settings.password_recovery_configured,
         "streaming": "sse",
-        "quota_reset_timezone": "UTC",
+        "quota_reset_timezone": settings.report_timezone,
     }

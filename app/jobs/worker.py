@@ -20,6 +20,7 @@ from app.ai.providers.openai_provider import OpenAIProvider, ProviderFailure, Pr
 from app.core.config import get_settings
 from app.core.rate_limit import cleanup_expired
 from app.core.tally import add
+from app.core.usage import give_back
 from app.db.models import Chunk, Event, GenerationRun, Job, KnowledgeDocument, Message, Reading, now
 from app.db.session import get_engine
 from app.jobs.mail_worker import process_one as process_mail
@@ -38,6 +39,13 @@ def attempt_total(db, job):
         )
         or 0
     )
+
+
+def give_back_job(db, job):
+    """A question refused by the guard was answered with care, and stays counted."""
+    if not is_blocked(job.last_error):
+        user_id = db.scalar(select(Reading.user_id).where(Reading.id == job.reading_id))
+        give_back(db, user_id, "message" if job.message_id else "reading", job.created_at)
 
 
 def claim_job():
@@ -66,6 +74,7 @@ def claim_job():
         if attempt_total(db, job) > get_settings().max_job_attempts:
             job.status, target.status = "failed", "failed"
             target.error_code = job.last_error = "worker_retry_limit"
+            give_back_job(db, job)
             db.add(
                 Event(
                     reading_id=reading.id,
@@ -216,6 +225,8 @@ def process_one(provider_factory=OpenAIProvider) -> bool:
         job.status = target.status = "pending" if retrying else ("failed" if error else "completed")
         job.last_error, target.error_code = error, error
         target.result = result
+        if job.status == "failed":
+            give_back_job(db, job)
         if retrying:
             job.available_at = now() + min(60, 5 * 2**job.attempts)
             job.lease_token, job.lease_until = None, 0
