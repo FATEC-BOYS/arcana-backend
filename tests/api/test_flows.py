@@ -40,6 +40,17 @@ def test_auth_rotation_and_revocation(client, auth):
     assert client.get("/api/v1/me", headers=auth).status_code == 401
 
 
+def test_logout_of_one_device_keeps_the_others(client, auth):
+    me = client.get("/api/v1/me", headers=auth).json()
+    other = client.post(
+        "/api/v1/auth/login", json={"email": me["email"], "password": "a-long-test-password"}
+    ).json()
+    there = {"Authorization": "Bearer " + other["access_token"]}
+    assert client.post("/api/v1/auth/logout", headers=there, json={"everywhere": False}).status_code == 204
+    assert client.get("/api/v1/me", headers=there).status_code == 401
+    assert client.get("/api/v1/me", headers=auth).status_code == 200
+
+
 def test_reading_idempotency_and_chat(client, auth):
     first = create(client, auth)
     assert first.status_code == 202, first.text

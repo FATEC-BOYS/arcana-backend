@@ -10,7 +10,7 @@ Todos os recursos pessoais exigem Authorization: Bearer ACCESS_TOKEN.
 | /spreads | GET tipos de tiragem |
 | /auth/register, /auth/login | POST email/password (mín. 10), register também name |
 | /auth/refresh | POST refresh_token |
-| /auth/logout | POST revoga todas as sessões |
+| /auth/logout | POST revoga todas as sessões; com `{"everywhere": false}`, só a deste aparelho |
 | /auth/forgot-password | POST email; SMTP necessário |
 | /auth/reset-password | POST token/password, revoga sessões |
 | /me/usage | GET cotas e próximo reset UTC |

@@ -1,6 +1,7 @@
 import secrets
 
 from fastapi import APIRouter, Depends, HTTPException, Response
+from fastapi.security import HTTPAuthorizationCredentials
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
 from sqlalchemy import delete, select
 from sqlalchemy.exc import IntegrityError
@@ -13,6 +14,7 @@ from app.core.security import (
     DUMMY_HASH,
     auth_account_limit,
     auth_rate_limit,
+    bearer,
     digest,
     issue_session,
     passwords,
@@ -39,6 +41,10 @@ class Register(Login):
 
 class Refresh(BaseModel):
     refresh_token: str = Field(min_length=20, max_length=256)
+
+
+class Logout(BaseModel):
+    everywhere: bool = True
 
 
 class Forgot(CaptchaBody):
@@ -101,9 +107,17 @@ def refresh(body: Refresh, db: Session = Depends(get_session)):
 
 
 @router.post("/logout", status_code=204)
-def logout(user: User = Depends(require_user), db: Session = Depends(get_session)):
-    # Revoke all sessions: explicit and immediate across devices.
-    db.execute(delete(AuthSession).where(AuthSession.user_id == user.id))
+def logout(
+    body: Logout | None = None,
+    user: User = Depends(require_user),
+    credentials: HTTPAuthorizationCredentials = Depends(bearer),
+    db: Session = Depends(get_session),
+):
+    # Without a choice every session ends, immediately and across devices.
+    sessions = delete(AuthSession).where(AuthSession.user_id == user.id)
+    if body and not body.everywhere:
+        sessions = sessions.where(AuthSession.access_hash == digest(credentials.credentials))
+    db.execute(sessions)
     db.commit()
     return Response(status_code=204)
 
