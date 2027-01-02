@@ -183,3 +183,16 @@ def test_refund_takes_the_file_away_and_holds_the_next_order(shop):
     assert act("open", buyer).json()["pix"]["code"]
     other = shop.post("/api/v1/orders", json={**ORDER, "email": "other@example.com"}).json()
     assert other["status"] == "waiting" and other["pix"]
+
+
+def test_order_keys_are_not_kept_in_plain_text(shop):
+    order = shop.post("/api/v1/orders", json=ORDER).json()
+    with Session(get_engine()) as db:
+        row = db.scalar(select(Order))
+        kept = (row.key_hash, row.release_key_hash)
+    assert order["key"] not in kept
+    assert all(len(value) == 64 for value in kept)
+    # The key the buyer holds still opens the order.
+    assert shop.post(
+        "/api/v1/orders/open", json={"id": order["id"], "key": order["key"]}
+    ).status_code == 200

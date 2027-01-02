@@ -51,7 +51,7 @@ def create(body: NewOrder, request: Request, db: Session = Depends(get_session))
     # After the challenge, so that nobody fills the mailbox of someone else.
     check_bucket(db, "order:email", str(body.email).lower(), settings.auth_account_attempt_limit)
     order = create_order(db, body)
-    return {**order_view(order), "key": order.key}
+    return {**order_view(order), "key": order.buyer_key}
 
 
 @router.post("/open", response_model=OrderOut, dependencies=[Depends(visits)])

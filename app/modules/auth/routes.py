@@ -166,3 +166,27 @@ def reset(body: Reset, db: Session = Depends(get_session)):
     db.execute(delete(Mail).where(Mail.user_id == user.id))
     db.commit()
     return Response(status_code=204)
+
+
+class DeleteAccount(BaseModel):
+    password: str = Field(min_length=1, max_length=256)
+
+
+@router.post("/delete-account", status_code=204)
+def delete_account(
+    body: DeleteAccount,
+    user: User = Depends(require_user),
+    db: Session = Depends(get_session),
+):
+    """LGPD: the person may erase the account and everything that hangs from it.
+
+    The password is asked again so that a borrowed session cannot erase a life.
+    Rows that belong to the user cascade from users.id; orders keep no account,
+    so they are not touched here and follow the order retention of their own.
+    """
+    auth_account_limit(db, "delete-account", user.email)
+    if not passwords.verify(body.password, user.password_hash):
+        raise HTTPException(401, "Invalid credentials")
+    db.execute(delete(User).where(User.id == user.id))
+    db.commit()
+    return Response(status_code=204)

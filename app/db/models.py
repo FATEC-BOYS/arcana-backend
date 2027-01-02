@@ -81,8 +81,9 @@ class Order(Base):
     __tablename__ = "orders"
     number: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
     id: Mapped[str] = mapped_column(String(36), unique=True, default=uid)
-    key: Mapped[str] = mapped_column(String(64), default=secret_key)
-    release_key: Mapped[str] = mapped_column(String(64), default=secret_key)
+    # Only the hash of each key is kept: a leaked database must not open any order.
+    key_hash: Mapped[str] = mapped_column(String(64))
+    release_key_hash: Mapped[str] = mapped_column(String(64))
     email: Mapped[str] = mapped_column(String(254))
     recipe: Mapped[dict] = mapped_column(JSON)
     price_cents: Mapped[int]
