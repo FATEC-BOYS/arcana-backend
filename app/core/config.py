@@ -34,7 +34,7 @@ class Settings(BaseSettings):
     trusted_proxy_cidrs: list[str] = []
     ai_release_approved: bool = False
     daily_provider_call_limit: int = Field(default=300, ge=1, le=100000)
-    # Generate a random value for production. Used only to pseudonymize rate-limit keys.
+    # Random in production. Pseudonymizes rate-limit keys and makes the links of the orders.
     rate_limit_secret: SecretStr = SecretStr("local-development-only")
     public_frontend_url: str = "http://localhost:4200"
     captcha_enabled: bool = False
@@ -58,6 +58,7 @@ class Settings(BaseSettings):
     seller_email: str | None = None
     # Longest wait for the payment to be checked by hand.
     order_hours: int = Field(default=24, ge=1, le=168)
+    order_link_days: int = Field(default=30, ge=1, le=365)
     order_abandoned_days: int = Field(default=30, ge=1, le=365)
 
     # The press draws the sky frames in a process of its own.

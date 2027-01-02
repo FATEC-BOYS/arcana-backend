@@ -33,5 +33,11 @@ def upgrade():
 
 
 def downgrade():
-    # The plain keys are gone by design; a downgrade cannot bring them back.
-    raise RuntimeError("order keys were hashed and cannot be restored")
+    # The plain keys are gone by design. Without any order there is nothing to lose.
+    if op.get_bind().execute(sa.text("SELECT count(*) FROM orders")).scalar():
+        raise RuntimeError("order keys were hashed and cannot be restored")
+    with op.batch_alter_table("orders") as batch:
+        batch.add_column(sa.Column("key", sa.String(64), nullable=False))
+        batch.add_column(sa.Column("release_key", sa.String(64), nullable=False))
+        batch.drop_column("key_hash")
+        batch.drop_column("release_key_hash")

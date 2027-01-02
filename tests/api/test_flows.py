@@ -118,7 +118,9 @@ def test_cross_account_and_cascade_deletion(client, auth):
         ).status_code
         == 404
     )
-    assert client.delete("/api/v1/me", headers=auth).status_code == 204
+    assert client.post(
+        "/api/v1/auth/delete-account", json={"password": "a-long-test-password"}, headers=auth
+    ).status_code == 204
     with Session(get_engine()) as db:
         assert db.get(Reading, reading["id"]) is None
         assert not list(db.scalars(select(Job)))

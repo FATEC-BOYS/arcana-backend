@@ -1,15 +1,15 @@
 import hmac
-import secrets
 
 from fastapi import HTTPException
 from sqlalchemy import delete, exists, select
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
+from app.core.rate_limit import private_key
 from app.core.security import digest
-from app.db.models import Mail, Order, now
+from app.db.models import Mail, Order, User, now, uid
 from app.modules.orders.pix import pix_code
-from app.modules.orders.schemas import FileTicket, NewOrder, Ticket
+from app.modules.orders.schemas import NewOrder, Ticket
 from app.modules.sky.schemas import Recipe
 from app.modules.sky.service import FILES, draw_print
 
@@ -22,6 +22,20 @@ def _money(cents: int) -> str:
 
 def _pix_id(order: Order) -> str:
     return f"ARCANA{order.number}"
+
+
+def _buyer_key(order: Order) -> str:
+    """Made from the secret of the server, so that a later mail can carry the same link
+    while the database only holds a hash. If the secret changed, the new link takes over."""
+    key = private_key("order:buyer", f"{order.id}\0{order.link_turn}")
+    order.key_hash = digest(key)
+    return key
+
+
+def _seller_key(order: Order) -> str:
+    key = private_key("order:seller", order.id)
+    order.release_key_hash = digest(key)
+    return key
 
 
 def _link(path: str, order: Order, key: str) -> str:
@@ -48,6 +62,33 @@ def _find(db: Session, ticket: Ticket, lock: bool = False, seller: bool = False)
     if order is None or not hmac.compare_digest(expected.encode(), digest(ticket.key).encode()):
         raise HTTPException(404, "Order not found")
     return order
+
+
+def _find_valid(db: Session, ticket: Ticket, lock: bool = False) -> Order:
+    """The link of the buyer, while it has not expired."""
+    order = _find(db, ticket, lock)
+    if _expired(order):
+        raise HTTPException(410, "order_link_expired")
+    return order
+
+
+def _expired(order: Order) -> bool:
+    return order.link_expires is not None and order.link_expires <= now()
+
+
+def _find_own(db: Session, user: User, order_id: str, lock: bool = False) -> Order:
+    """An order of the account, by the e-mail that its owner confirmed."""
+    if user.email_confirmed_at is None:
+        raise HTTPException(403, "email_not_confirmed")
+    query = select(Order).where(Order.id == order_id, Order.email == user.email)
+    order = db.scalar(query.with_for_update() if lock else query)
+    if order is None:
+        raise HTTPException(404, "Order not found")
+    return order
+
+
+def _start_link(order: Order) -> None:
+    order.link_expires = now() + get_settings().order_link_days * 86400
 
 
 def _require(order: Order, *statuses: str) -> None:
@@ -84,6 +125,7 @@ def order_view(order: Order) -> dict:
         "recipe": order.recipe,
         "status": order.status,
         "pix": pix,
+        "link_expires": order.link_expires,
     }
 
 
@@ -110,15 +152,15 @@ def create_order(db: Session, body: NewOrder) -> Order:
     settings = get_settings()
     email = str(body.email).lower()
     held = _had_refund(db, email)
-    buyer_key, seller_key = secrets.token_urlsafe(32), secrets.token_urlsafe(32)
     order = Order(
-        key_hash=digest(buyer_key),
-        release_key_hash=digest(seller_key),
+        id=uid(),
+        link_turn=1,
         email=email,
         status="held" if held else "waiting",
         recipe=body.recipe.model_dump(mode="json"),
         price_cents=settings.order_price_cents,
     )
+    buyer_key, seller_key = _buyer_key(order), _seller_key(order)
     db.add(order)
     db.flush()
     price = _money(order.price_cents)
@@ -155,16 +197,23 @@ def create_order(db: Session, body: NewOrder) -> Order:
 
 
 def claim_payment(db: Session, ticket: Ticket) -> Order:
+    return _claim(db, _find_valid(db, ticket, lock=True))
+
+
+def claim_own_payment(db: Session, user: User, order_id: str) -> Order:
+    return _claim(db, _find_own(db, user, order_id, lock=True))
+
+
+def _claim(db: Session, order: Order) -> Order:
     """The person says that the Pix was sent. Nothing is delivered because of it."""
-    order = _find(db, ticket, lock=True)
     if order.status == "waiting":
         order.status = "checking"
         _mail(
             db, get_settings().seller_email, f"Pedido {order.number}: Pix avisado",
             f"{order.email} avisou que pagou {_money(order.price_cents)} "
             f"(identificador {_pix_id(order)}).\n\n"
-            "Confira no extrato do banco, não em comprovante, e libere pelo link "
-            "do e-mail do pedido."
+            "Confira no extrato do banco, não em comprovante, e libere aqui:\n"
+            + _link("liberar", order, _seller_key(order)),
         )
     db.commit()
     return order
@@ -176,11 +225,14 @@ def release_order(db: Session, ticket: Ticket) -> Order:
     if order.status != "released":
         _require(order, "waiting", "checking")
         order.status, order.released_at = "released", now()
+        _start_link(order)
         _mail(
             db, order.email, f"Seu céu chegou, pedido {order.number}",
-            "O pagamento foi confirmado. Baixe o arquivo do seu quadro pelo link "
-            "do pedido que você recebeu no primeiro e-mail.\n\n"
-            "O link continua valendo se você precisar baixar de novo.",
+            "O pagamento foi confirmado. Baixe o arquivo do seu quadro aqui:\n"
+            + _link("pedido", order, _buyer_key(order))
+            + f"\n\nO link vale por {get_settings().order_link_days} dias. Se ele vencer, a própria "
+            "página manda outro para este e-mail.\n"
+            "Com uma conta no Arcana neste mesmo e-mail, o quadro também fica guardado nela.",
         )
     db.commit()
     return order
@@ -195,8 +247,8 @@ def approve_order(db: Session, ticket: Ticket) -> Order:
         order.status, order.created_at = "waiting", now()
         _mail(
             db, order.email, f"Pedido {order.number}: o Pix está pronto",
-            f"Conferimos o seu pedido. O Pix de {_money(order.price_cents)} está no "
-            "link do pedido que você recebeu no primeiro e-mail.",
+            f"Conferimos o seu pedido. O Pix de {_money(order.price_cents)} está aqui:\n"
+            + _link("pedido", order, _buyer_key(order)),
         )
     db.commit()
     return order
@@ -217,19 +269,60 @@ def refund_order(db: Session, ticket: Ticket) -> Order:
     return order
 
 
+def renew_link(db: Session, ticket: Ticket) -> None:
+    """A new link goes to the e-mail of the order, never to whoever asked for it."""
+    order = _find(db, ticket, lock=True)
+    _require(order, "released")
+    if not _expired(order):
+        raise HTTPException(409, "order_link_valid")
+    order.link_turn += 1
+    _start_link(order)
+    _mail(
+        db, order.email, f"Novo link do pedido {order.number}",
+        "Aqui está o novo link do seu quadro:\n" + _link("pedido", order, _buyer_key(order))
+        + f"\n\nEle vale por {get_settings().order_link_days} dias.",
+    )
+    db.commit()
+
+
 def open_order(db: Session, ticket: Ticket) -> Order:
-    return _find(db, ticket)
+    return _find_valid(db, ticket)
 
 
-def order_file(db: Session, ticket: FileTicket) -> bytes:
+def open_own(db: Session, user: User, order_id: str) -> Order:
+    return _find_own(db, user, order_id)
+
+
+def own_orders(db: Session, user: User) -> dict:
+    """What was bought with the e-mail of the account, once its owner confirmed it."""
+    confirmed = user.email_confirmed_at is not None
+    query = select(Order).where(Order.email == user.email).order_by(Order.number.desc())
+    return {
+        "email_confirmed": confirmed,
+        "orders": [
+            {"id": o.id, "number": o.number, "status": o.status, "recipe": o.recipe,
+             "created_at": o.created_at}
+            for o in (db.scalars(query) if confirmed else ())
+        ],
+    }
+
+
+def order_file(db: Session, ticket: Ticket, file: str) -> bytes:
+    return _draw(db, _find_valid(db, ticket), file)
+
+
+def own_file(db: Session, user: User, order_id: str, file: str) -> bytes:
+    return _draw(db, _find_own(db, user, order_id), file)
+
+
+def _draw(db: Session, order: Order, file: str) -> bytes:
     """The clean picture leaves the server only after the payment was confirmed."""
-    order = _find(db, ticket)
     if order.status != "released":
         raise HTTPException(409, "order_not_released")
     recipe = Recipe.model_validate(order.recipe)
     # The drawing takes a while: the connection goes back before it starts.
     db.close()
-    return draw_print(recipe, FILES[ticket.file])
+    return draw_print(recipe, FILES[file])
 
 
 def review_order(db: Session, ticket: Ticket) -> Order:

@@ -7,7 +7,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
-from app.db.models import Mail, Order, now
+from app.db.models import Mail, Order, User, now
 from app.db.session import get_engine
 from app.jobs.mail_worker import process_one
 from app.modules.orders.pix import crc16, pix_code
@@ -192,7 +192,125 @@ def test_order_keys_are_not_kept_in_plain_text(shop):
         kept = (row.key_hash, row.release_key_hash)
     assert order["key"] not in kept
     assert all(len(value) == 64 for value in kept)
+    # Every mail that asks for a step carries the link, the same one of the first.
+    buyer = {"id": order["id"], "key": order["key"]}
+    seller = ticket(next(m[2] for m in mails() if m[0].startswith("seller")))
+    shop.post("/api/v1/orders/paid", json=buyer)
+    shop.post("/api/v1/orders/release", json=seller)
+    later = {m[1]: m[2] for m in mails()}
+    assert ticket(later[f"Pedido {order['number']}: Pix avisado"]) == seller
+    assert ticket(later[f"Seu céu chegou, pedido {order['number']}"]) == buyer
     # The key the buyer holds still opens the order.
     assert shop.post(
         "/api/v1/orders/open", json={"id": order["id"], "key": order["key"]}
     ).status_code == 200
+
+
+def released(shop, order=ORDER):
+    """The links of the buyer and of the seller of an order that was paid."""
+    created = shop.post("/api/v1/orders", json=order).json()
+    buyer = {"id": created["id"], "key": created["key"]}
+    seller = next(ticket(m[2]) for m in mails()
+                  if m[1].startswith(f"Pedido {created['number']}, ") and m[0].startswith("seller"))
+    assert shop.post("/api/v1/orders/release", json=seller).json()["status"] == "released"
+    return buyer, seller
+
+
+def test_link_expires_and_a_new_one_goes_to_the_buyer_by_mail(shop):
+    waiting = shop.post("/api/v1/orders", json=ORDER).json()
+    assert waiting["link_expires"] is None
+    buyer, seller = released(shop)
+    ends = shop.post("/api/v1/orders/open", json=buyer).json()["link_expires"]
+    assert abs(ends - now() - 30 * 86400) < 60
+    early = shop.post("/api/v1/orders/renew", json=buyer)
+    assert (early.status_code, early.json()["detail"]) == (409, "order_link_valid")
+
+    with Session(get_engine()) as db:
+        db.scalar(select(Order).where(Order.id == buyer["id"])).link_expires = now()
+        db.commit()
+    for path, more in (("open", {}), ("paid", {}), ("file", {"file": "story"})):
+        late = shop.post(f"/api/v1/orders/{path}", json={**buyer, **more})
+        assert (late.status_code, late.json()["detail"]) == (410, "order_link_expired")
+    assert shop.post("/api/v1/orders/review", json=seller).status_code == 200
+
+    assert shop.post("/api/v1/orders/renew", json=seller).status_code == 404
+    sent = shop.post("/api/v1/orders/renew", json=buyer)
+    assert sent.status_code == 202
+    recipient, _, body = next(m for m in mails() if m[1].startswith("Novo link"))
+    fresh = ticket(body)
+    assert recipient == "marina@example.com" and fresh["key"] not in sent.text
+    # Only the new one works, and the old one cannot ask for another.
+    assert shop.post("/api/v1/orders/open", json=fresh).json()["link_expires"] > now()
+    assert shop.post("/api/v1/orders/open", json=buyer).status_code == 404
+    assert shop.post("/api/v1/orders/renew", json=buyer).status_code == 404
+
+
+def sign_up(client, email):
+    made = client.post("/api/v1/auth/register", json={
+        "email": email, "name": "Marina", "password": "a-long-test-password"})
+    return {"Authorization": "Bearer " + made.json()["access_token"]}
+
+
+def token(subject):
+    return re.search(r"#token=(\S+)", next(m[2] for m in mails() if subject in m[1])).group(1)
+
+
+def test_account_shows_the_orders_only_after_the_email_is_confirmed(shop):
+    buyer, _ = released(shop)
+    other, _ = released(shop, {**ORDER, "email": "other@example.com"})
+    mine, stranger = sign_up(shop, "MARINA@example.com"), sign_up(shop, "third@example.com")
+    base = "/api/v1/orders/mine"
+    assert shop.get(base).status_code == 401
+    assert shop.get(base, headers=mine).json() == {"email_confirmed": False, "orders": []}
+    for refused in (
+        shop.get(f"{base}/{buyer['id']}", headers=mine),
+        shop.post(f"{base}/{buyer['id']}/paid", headers=mine),
+        shop.post(f"{base}/{buyer['id']}/file", json={"file": "story"}, headers=mine),
+    ):
+        assert (refused.status_code, refused.json()["detail"]) == (403, "email_not_confirmed")
+
+    assert shop.post("/api/v1/auth/email-link", headers=mine).status_code == 202
+    link = {"token": token("Confirme")}
+    # A link of one purpose does not serve the other, nor another account.
+    assert shop.post("/api/v1/auth/reset-password", json={
+        **link, "password": "another-long-password"}).status_code == 400
+    assert shop.post("/api/v1/auth/confirm-email", json=link).status_code == 401
+    assert shop.post("/api/v1/auth/confirm-email", json=link, headers=stranger).status_code == 403
+    assert shop.post("/api/v1/auth/confirm-email", json=link, headers=mine).status_code == 204
+    assert shop.post("/api/v1/auth/confirm-email", json=link, headers=mine).status_code == 400
+
+    found = shop.get(base, headers=mine).json()
+    assert found["email_confirmed"] and [o["id"] for o in found["orders"]] == [buyer["id"]]
+    with Session(get_engine()) as db:
+        db.scalar(select(Order).where(Order.id == buyer["id"])).link_expires = now()
+        db.commit()
+    # In the account the order does not expire.
+    assert shop.get(f"{base}/{buyer['id']}", headers=mine).json()["status"] == "released"
+    file = shop.post(f"{base}/{buyer['id']}/file", json={"file": "story"}, headers=mine)
+    assert file.status_code == 200 and file.content.startswith(b"\xff\xd8")
+    assert shop.get(f"{base}/{other['id']}", headers=mine).status_code == 404
+    assert shop.post(
+        f"{base}/{other['id']}/file", json={"file": "story"}, headers=mine).status_code == 404
+
+    # An order made from now on is there at once, and can be paid there.
+    late = shop.post("/api/v1/orders", json=ORDER).json()
+    assert shop.post(f"{base}/{late['id']}/paid", headers=mine).json()["status"] == "checking"
+
+
+def test_changing_the_password_by_mail_confirms_the_email(shop):
+    sign_up(shop, "marina@example.com")
+    shop.post("/api/v1/auth/forgot-password", json={"email": "marina@example.com"})
+    assert shop.post("/api/v1/auth/reset-password", json={
+        "token": token("Redefinir"), "password": "another-long-password"}).status_code == 204
+    with Session(get_engine()) as db:
+        assert db.scalar(select(User)).email_confirmed_at
+
+
+def test_a_changed_secret_still_sends_links_that_open(shop, monkeypatch):
+    order = shop.post("/api/v1/orders", json=ORDER).json()
+    seller = ticket(next(m[2] for m in mails() if m[0].startswith("seller")))
+    monkeypatch.setattr(get_settings(), "rate_limit_secret", SecretStr("another-secret"))
+    assert shop.post("/api/v1/orders/release", json=seller).status_code == 200
+    fresh = ticket(next(m[2] for m in mails() if m[1].startswith("Seu céu chegou")))
+    assert fresh["key"] != order["key"]
+    assert shop.post("/api/v1/orders/open", json=fresh).json()["status"] == "released"
