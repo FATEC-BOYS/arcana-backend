@@ -17,12 +17,16 @@ def private_key(namespace: str, subject: str) -> str:
     return new(secret, f"{namespace}\0{subject}".encode(), sha256).hexdigest()
 
 
+def insert_into(db: Session, table):
+    """An insert that can also update, in the dialect of this database."""
+    return (pg_insert if db.get_bind().dialect.name == "postgresql" else sqlite_insert)(table)
+
+
 def take(db: Session, key: str, limit: int, expires: int) -> bool:
     """Reserve one slot, atomically even when the row does not exist yet."""
     timestamp = now()
     row = RateBucket.__table__
-    insert = pg_insert if db.get_bind().dialect.name == "postgresql" else sqlite_insert
-    stmt = insert(row).values(key=key, count=1, expires=expires)
+    stmt = insert_into(db, row).values(key=key, count=1, expires=expires)
     stmt = stmt.on_conflict_do_update(
         index_elements=[row.c.key],
         set_={

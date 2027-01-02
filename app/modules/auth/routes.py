@@ -20,6 +20,7 @@ from app.core.security import (
     passwords,
     require_user,
 )
+from app.core.tally import add
 from app.db.models import AuthSession, Mail, ResetToken, User, now
 from app.db.session import get_session
 
@@ -78,6 +79,8 @@ def register(body: Register, db: Session = Depends(get_session)):
     )
     db.add(user)
     try:
+        db.flush()
+        add(db, {"new:user": 1})
         db.commit()
     except IntegrityError:
         db.rollback()

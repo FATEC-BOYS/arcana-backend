@@ -3,6 +3,7 @@ from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
 from app.core.security import check_bucket, client_ip
+from app.core.tally import note
 from app.db.session import get_session
 from app.modules.sky.schemas import Recipe
 from app.modules.sky.service import PressFailure, draw_preview
@@ -16,6 +17,9 @@ router = APIRouter()
 def preview(recipe: Recipe, request: Request, db: Session = Depends(get_session)):
     check_bucket(db, "sky:preview", client_ip(request), get_settings().preview_attempt_limit)
     try:
-        return Response(draw_preview(recipe), media_type="image/webp")
-    except PressFailure:
+        picture = draw_preview(recipe)
+    except PressFailure as failure:
+        note(db, f"press:{failure}")
         raise HTTPException(503, "press_unavailable") from None
+    note(db, "preview:sky")
+    return Response(picture, media_type="image/webp")

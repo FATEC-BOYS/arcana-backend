@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 from app.core.config import get_settings
 from app.core.rate_limit import private_key
 from app.core.security import digest
+from app.core.tally import add
 from app.db.models import Mail, Order, User, now, uid
 from app.modules.orders.pix import pix_code
 from app.modules.orders.schemas import NewOrder, Ticket
@@ -191,6 +192,7 @@ def create_order(db: Session, body: NewOrder) -> Order:
         +
         "\nSe não foi você que fez este pedido, ignore esta mensagem.",
     )
+    add(db, {"new:order": 1})
     db.commit()
     order.buyer_key = buyer_key
     return order

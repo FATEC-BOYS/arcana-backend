@@ -7,7 +7,7 @@ from sqlalchemy import MetaData, Table, select
 from sqlalchemy.orm import Session
 
 from app.db.base import Base
-from app.db.models import BirthChart, Chunk, KnowledgeDocument, Reading, UsageBucket
+from app.db.models import BirthChart, Chunk, KnowledgeDocument, Reading, Tally, UsageBucket
 from app.db.session import get_engine
 
 
@@ -88,6 +88,12 @@ def test_upgrade_and_downgrade_preserve_legacy_data(client):
         assert db.get(Chunk, "old-1").embedding_model is None
         assert db.get(UsageBucket, ("legacy-user", 0, "reading")).count == 1
         assert db.get(UsageBucket, ("legacy-user", 0, "chart")).count == 1
+        # The register starts with the past that the database still had. In São Paulo it was 1969.
+        assert {(t.day, t.name): t.count for t in db.scalars(select(Tally))} == {
+            ("1969-12-31", "new:user"): 1,
+            ("1970-01-01", "use:reading"): 1,
+            ("1970-01-01", "use:chart"): 1,
+        }
     command.downgrade(config, "0002_domain")
     legacy_chunks = Table("knowledge_chunks", MetaData(), autoload_with=engine)
     with engine.connect() as connection:

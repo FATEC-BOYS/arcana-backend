@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session
 from app.core.captcha import verify_captcha
 from app.core.config import get_settings
 from app.core.security import check_bucket, client_ip, require_user
+from app.core.tally import note
 from app.db.models import User
 from app.db.session import get_session
 from app.modules.orders.schemas import (
@@ -75,18 +76,21 @@ def paid(ticket: Ticket, db: Session = Depends(get_session)):
 PICTURES = {200: {"content": {f.media_type: {} for f in FILES.values()}}}
 
 
-def drawn(file: str, draw) -> Response:
+def drawn(db: Session, file: str, draw) -> Response:
     try:
-        return Response(draw(), media_type=FILES[file].media_type)
-    except PressFailure:
+        picture = draw()
+    except PressFailure as failure:
+        note(db, f"press:{failure}")
         raise HTTPException(503, "press_unavailable") from None
+    note(db, f"file:{file}")
+    return Response(picture, media_type=FILES[file].media_type)
 
 
 @router.post(
     "/file", dependencies=[Depends(visits)], response_class=Response, responses=PICTURES
 )
 def file(ticket: FileTicket, db: Session = Depends(get_session)):
-    return drawn(ticket.file, lambda: order_file(db, ticket, ticket.file))
+    return drawn(db, ticket.file, lambda: order_file(db, ticket, ticket.file))
 
 
 @router.post("/renew", status_code=202, dependencies=[Depends(visits)])
@@ -120,7 +124,7 @@ def own_print(
     order_id: str, body: Wanted,
     user: User = Depends(require_user), db: Session = Depends(get_session),
 ):
-    return drawn(body.file, lambda: own_file(db, user, order_id, body.file))
+    return drawn(db, body.file, lambda: own_file(db, user, order_id, body.file))
 
 
 @router.post("/review", response_model=ReviewOut, dependencies=[Depends(visits)])

@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
 from app.core.rate_limit import private_key, take
+from app.core.tally import too_many
 from app.db.models import AuthSession, User, now
 from app.db.session import get_session
 
@@ -74,7 +75,7 @@ def client_ip(request: Request) -> str:
 def check_bucket(db: Session, namespace: str, subject: str, limit: int) -> None:
     window = get_settings().auth_window_seconds
     if not take(db, private_key(namespace, subject), limit, now() + window):
-        raise HTTPException(429, "Too many attempts", headers={"Retry-After": str(window)})
+        raise too_many(db, namespace, "Too many attempts", window)
 
 
 def auth_rate_limit(request: Request, db: Session = Depends(get_session)):

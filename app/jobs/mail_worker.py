@@ -11,6 +11,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
+from app.core.tally import add
 from app.db.models import Mail, now
 from app.db.session import get_engine
 
@@ -32,6 +33,7 @@ def process_one():
             return False
         if row.expires <= now():
             db.delete(row)
+            add(db, {"mail:expired": 1})
             db.commit()
             return True
         message = EmailMessage()
@@ -66,8 +68,11 @@ def process_one():
                         smtp.login(settings.smtp_username, settings.smtp_password.get_secret_value())
                     smtp.send_message(message)
             db.delete(row)
+            outcome = "mail:sent"
         except (OSError, smtplib.SMTPException, httpx.HTTPError):
             logging.warning("mail_delivery_failed")
+            outcome = "mail:failed"
+        add(db, {outcome: 1})
         db.commit()
         return True
 
