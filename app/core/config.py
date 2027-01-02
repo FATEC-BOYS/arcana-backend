@@ -69,6 +69,14 @@ class Settings(BaseSettings):
     # Nobody gets a clean or a large picture before paying, so the limit itself has a ceiling.
     preview_max_side: int = Field(default=1200, ge=400, le=1200)
     preview_attempt_limit: int = Field(default=300, ge=1, le=10000)
+    # Who runs the house, by the e-mail of an account that confirmed it. Nobody until it is set.
+    admin_email: str | None = None
+    # How long the administration stays open after each code.
+    admin_minutes: int = Field(default=30, ge=5, le=480)
+    # The care with the question of who has no account: questions of one address in each
+    # AUTH_WINDOW_SECONDS, and calls of everyone in a day.
+    care_attempt_limit: int = Field(default=120, ge=1, le=10000)
+    daily_care_call_limit: int = Field(default=200, ge=1, le=100000)
     visit_attempt_limit: int = Field(default=300, ge=1, le=100000)
     # Where a day starts in the numbers of the house.
     report_timezone: str = "America/Sao_Paulo"

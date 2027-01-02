@@ -1,8 +1,10 @@
 from fastapi import APIRouter
 
+from app.modules.admin.routes import router as admin
 from app.modules.astrology.routes import router as astrology
 from app.modules.auth.routes import router as auth
 from app.modules.cards.routes import router as cards
+from app.modules.care.routes import router as care
 from app.modules.conversations.routes import router as conversations
 from app.modules.encounters.routes import router as encounters
 from app.modules.health.routes import router as health
@@ -29,5 +31,7 @@ for child, prefix, tag in [
     (orders, "/orders", "orders"),
     (sky, "/sky", "sky"),
     (visits, "/visits", "visits"),
+    (care, "/care", "care"),
+    (admin, "/admin", "admin"),
 ]:
     router.include_router(child, prefix=prefix, tags=[tag])

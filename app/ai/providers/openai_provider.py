@@ -30,13 +30,15 @@ def provider_error(exc: APIError) -> ProviderFailure:
 
 
 class OpenAIProvider:
-    def __init__(self, client=None):
+    def __init__(self, client=None, *, budget="global", daily_calls=None, timeout=30):
         settings = get_settings()
         if client is None and not settings.openai_api_key:
             raise ProviderUnavailable("llm_not_configured")
         self.enforce_budget = client is None and settings.environment == "production"
+        self.budget = budget
+        self.daily_calls = daily_calls or settings.daily_provider_call_limit
         self.client = client or OpenAI(
-            api_key=settings.openai_api_key.get_secret_value(), timeout=30, max_retries=0
+            api_key=settings.openai_api_key.get_secret_value(), timeout=timeout, max_retries=0
         )
         self.model, self.embedding_model = settings.llm_model, settings.embedding_model
         self.moderation_model = settings.moderation_model
@@ -47,8 +49,8 @@ class OpenAIProvider:
             day = now() // 86400
             with Session(get_engine()) as db:
                 if not take(
-                    db, private_key("provider:global", str(day)),
-                    get_settings().daily_provider_call_limit, (day + 1) * 86400,
+                    db, private_key(f"provider:{self.budget}", str(day)),
+                    self.daily_calls, (day + 1) * 86400,
                 ):
                     raise ProviderUnavailable("provider_daily_budget_exhausted")
         self.calls += 1
