@@ -8,6 +8,8 @@ from app.core.config import get_settings
 from app.db.models import Mail, Order, now
 from app.modules.orders.pix import pix_code
 from app.modules.orders.schemas import NewOrder, Ticket
+from app.modules.sky.schemas import Recipe
+from app.modules.sky.service import draw_print
 
 MAIL_LIFE = 3 * 86400
 
@@ -151,6 +153,17 @@ def release_order(db: Session, ticket: Ticket) -> Order:
 
 def open_order(db: Session, ticket: Ticket) -> Order:
     return _find(db, ticket)
+
+
+def order_file(db: Session, ticket: Ticket) -> bytes:
+    """The clean picture leaves the server only after the payment was confirmed."""
+    order = _find(db, ticket)
+    if order.status != "released":
+        raise HTTPException(409, "order_not_released")
+    recipe = Recipe.model_validate(order.recipe)
+    # The drawing takes a while: the connection goes back before it starts.
+    db.close()
+    return draw_print(recipe)
 
 
 def review_order(db: Session, ticket: Ticket) -> Order:

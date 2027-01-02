@@ -9,6 +9,7 @@ from app.modules.health.routes import router as health
 from app.modules.journal.routes import router as journal
 from app.modules.orders.routes import router as orders
 from app.modules.readings.routes import router as readings
+from app.modules.sky.routes import router as sky
 from app.modules.spreads.routes import router as spreads
 from app.modules.users.routes import router as users
 
@@ -25,5 +26,6 @@ for child, prefix, tag in [
     (journal, "/journal", "journal"),
     (encounters, "/encounters", "encounters"),
     (orders, "/orders", "orders"),
+    (sky, "/sky", "sky"),
 ]:
     router.include_router(child, prefix=prefix, tags=[tag])

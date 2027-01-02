@@ -290,9 +290,36 @@
         ],
         "summary": "Logout",
         "operationId": "logout_api_v1_auth_logout_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/Logout"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
         "responses": {
           "204": {
             "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -1694,6 +1721,306 @@
           }
         }
       }
+    },
+    "/api/v1/orders/offer": {
+      "get": {
+        "tags": [
+          "orders"
+        ],
+        "summary": "Offer",
+        "operationId": "offer_api_v1_orders_offer_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OfferOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orders": {
+      "post": {
+        "tags": [
+          "orders"
+        ],
+        "summary": "Create",
+        "operationId": "create_api_v1_orders_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewOrder"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orders/open": {
+      "post": {
+        "tags": [
+          "orders"
+        ],
+        "summary": "Opened",
+        "operationId": "opened_api_v1_orders_open_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Ticket"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orders/paid": {
+      "post": {
+        "tags": [
+          "orders"
+        ],
+        "summary": "Paid",
+        "operationId": "paid_api_v1_orders_paid_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Ticket"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orders/file": {
+      "post": {
+        "tags": [
+          "orders"
+        ],
+        "summary": "File",
+        "operationId": "file_api_v1_orders_file_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Ticket"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "image/jpeg": {}
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orders/review": {
+      "post": {
+        "tags": [
+          "orders"
+        ],
+        "summary": "Review",
+        "operationId": "review_api_v1_orders_review_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Ticket"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orders/release": {
+      "post": {
+        "tags": [
+          "orders"
+        ],
+        "summary": "Release",
+        "operationId": "release_api_v1_orders_release_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Ticket"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sky/preview": {
+      "post": {
+        "tags": [
+          "sky"
+        ],
+        "summary": "Preview",
+        "operationId": "preview_api_v1_sky_preview_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Recipe"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "image/webp": {}
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1791,6 +2118,22 @@
           "meaning": {
             "type": "string",
             "title": "Meaning"
+          },
+          "reversed": {
+            "type": "string",
+            "title": "Reversed"
+          },
+          "love": {
+            "type": "string",
+            "title": "Love"
+          },
+          "work": {
+            "type": "string",
+            "title": "Work"
+          },
+          "question": {
+            "type": "string",
+            "title": "Question"
           }
         },
         "type": "object",
@@ -1799,7 +2142,11 @@
           "name",
           "arcana",
           "suit",
-          "meaning"
+          "meaning",
+          "reversed",
+          "love",
+          "work",
+          "question"
         ],
         "title": "CardOut"
       },
@@ -1816,7 +2163,7 @@
           },
           "question": {
             "type": "string",
-            "maxLength": 2000,
+            "maxLength": 500,
             "minLength": 5,
             "title": "Question"
           },
@@ -1852,6 +2199,69 @@
           "question"
         ],
         "title": "CreateReading"
+      },
+      "CreatedOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "number": {
+            "type": "integer",
+            "title": "Number"
+          },
+          "price_cents": {
+            "type": "integer",
+            "title": "Price Cents"
+          },
+          "hours": {
+            "type": "integer",
+            "title": "Hours"
+          },
+          "email": {
+            "type": "string",
+            "title": "Email"
+          },
+          "recipe": {
+            "$ref": "#/components/schemas/Recipe"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "waiting",
+              "checking",
+              "released"
+            ],
+            "title": "Status"
+          },
+          "pix": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PixOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "key": {
+            "type": "string",
+            "title": "Key"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "number",
+          "price_cents",
+          "hours",
+          "email",
+          "recipe",
+          "status",
+          "pix",
+          "key"
+        ],
+        "title": "CreatedOut"
       },
       "EncounterOut": {
         "properties": {
@@ -2052,11 +2462,22 @@
         ],
         "title": "Login"
       },
+      "Logout": {
+        "properties": {
+          "everywhere": {
+            "type": "boolean",
+            "title": "Everywhere",
+            "default": true
+          }
+        },
+        "type": "object",
+        "title": "Logout"
+      },
       "MessageInput": {
         "properties": {
           "question": {
             "type": "string",
-            "maxLength": 2000,
+            "maxLength": 500,
             "minLength": 5,
             "title": "Question"
           }
@@ -2131,6 +2552,36 @@
         ],
         "title": "MessageOut"
       },
+      "NewOrder": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "title": "Email"
+          },
+          "recipe": {
+            "$ref": "#/components/schemas/Recipe"
+          },
+          "captcha_token": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2048
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Captcha Token"
+          }
+        },
+        "type": "object",
+        "required": [
+          "email",
+          "recipe"
+        ],
+        "title": "NewOrder"
+      },
       "Night": {
         "properties": {
           "timezone": {
@@ -2145,6 +2596,142 @@
           "timezone"
         ],
         "title": "Night"
+      },
+      "OfferOut": {
+        "properties": {
+          "available": {
+            "type": "boolean",
+            "title": "Available"
+          },
+          "price_cents": {
+            "type": "integer",
+            "title": "Price Cents"
+          },
+          "hours": {
+            "type": "integer",
+            "title": "Hours"
+          }
+        },
+        "type": "object",
+        "required": [
+          "available",
+          "price_cents",
+          "hours"
+        ],
+        "title": "OfferOut"
+      },
+      "OrderOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "number": {
+            "type": "integer",
+            "title": "Number"
+          },
+          "price_cents": {
+            "type": "integer",
+            "title": "Price Cents"
+          },
+          "hours": {
+            "type": "integer",
+            "title": "Hours"
+          },
+          "email": {
+            "type": "string",
+            "title": "Email"
+          },
+          "recipe": {
+            "$ref": "#/components/schemas/Recipe"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "waiting",
+              "checking",
+              "released"
+            ],
+            "title": "Status"
+          },
+          "pix": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PixOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "number",
+          "price_cents",
+          "hours",
+          "email",
+          "recipe",
+          "status",
+          "pix"
+        ],
+        "title": "OrderOut"
+      },
+      "PixOut": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "receiver": {
+            "type": "string",
+            "title": "Receiver"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "receiver"
+        ],
+        "title": "PixOut"
+      },
+      "Place": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "maxLength": 160,
+            "minLength": 1,
+            "title": "Label"
+          },
+          "latitude": {
+            "type": "number",
+            "maximum": 90.0,
+            "minimum": -90.0,
+            "title": "Latitude"
+          },
+          "longitude": {
+            "type": "number",
+            "maximum": 180.0,
+            "minimum": -180.0,
+            "title": "Longitude"
+          },
+          "timezone": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Timezone"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "label",
+          "latitude",
+          "longitude",
+          "timezone"
+        ],
+        "title": "Place"
       },
       "ProfileUpdate": {
         "properties": {
@@ -2248,6 +2835,77 @@
         ],
         "title": "ReadingOut"
       },
+      "Recipe": {
+        "properties": {
+          "model": {
+            "type": "string",
+            "enum": [
+              "watch",
+              "line",
+              "atlas"
+            ],
+            "title": "Model"
+          },
+          "palette": {
+            "type": "string",
+            "enum": [
+              "wine",
+              "ruby",
+              "letter",
+              "black"
+            ],
+            "title": "Palette"
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "time": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time"
+          },
+          "second": {
+            "type": "boolean",
+            "title": "Second"
+          },
+          "place": {
+            "$ref": "#/components/schemas/Place"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 80,
+            "title": "Title"
+          },
+          "names": {
+            "type": "string",
+            "maxLength": 80,
+            "title": "Names"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "model",
+          "palette",
+          "date",
+          "time",
+          "second",
+          "place",
+          "title",
+          "names"
+        ],
+        "title": "Recipe",
+        "description": "What the person chose: enough to draw the same frame again."
+      },
       "Refresh": {
         "properties": {
           "refresh_token": {
@@ -2325,6 +2983,55 @@
         ],
         "title": "Reset"
       },
+      "ReviewOut": {
+        "properties": {
+          "number": {
+            "type": "integer",
+            "title": "Number"
+          },
+          "price_cents": {
+            "type": "integer",
+            "title": "Price Cents"
+          },
+          "email": {
+            "type": "string",
+            "title": "Email"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "waiting",
+              "checking",
+              "released"
+            ],
+            "title": "Status"
+          },
+          "pix_id": {
+            "type": "string",
+            "title": "Pix Id"
+          },
+          "created_at": {
+            "type": "integer",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "number",
+          "price_cents",
+          "email",
+          "title",
+          "status",
+          "pix_id",
+          "created_at"
+        ],
+        "title": "ReviewOut",
+        "description": "What the seller sees before releasing an order."
+      },
       "SpreadOut": {
         "properties": {
           "id": {
@@ -2345,6 +3052,28 @@
           "positions"
         ],
         "title": "SpreadOut"
+      },
+      "Ticket": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 36,
+            "minLength": 1,
+            "title": "Id"
+          },
+          "key": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 20,
+            "title": "Key"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "key"
+        ],
+        "title": "Ticket"
       },
       "TokenOut": {
         "properties": {

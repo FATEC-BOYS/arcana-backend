@@ -84,12 +84,20 @@ def test_order_is_released_only_by_the_seller(shop):
     assert shop.post("/api/v1/orders/release", json=buyer).status_code == 404
     assert shop.post("/api/v1/orders/open", json=buyer).json()["status"] == "checking"
     assert shop.post("/api/v1/orders/review", json=seller).json()["pix_id"] in code
+    # Saying that the Pix was sent does not open the clean file.
+    early = shop.post("/api/v1/orders/file", json=buyer)
+    assert (early.status_code, early.json()["detail"]) == (409, "order_not_released")
     for _ in range(2):
         assert shop.post("/api/v1/orders/release", json=seller).json()["status"] == "released"
     assert len(mails()) == 4
     opened = shop.post("/api/v1/orders/open", json=buyer).json()
     assert opened["status"] == "released" and opened["pix"] is None
     assert shop.post("/api/v1/orders/paid", json=buyer).json()["status"] == "released"
+    file = shop.post("/api/v1/orders/file", json=buyer)
+    assert file.headers["content-type"] == "image/jpeg" and file.content[:2] == b"\xff\xd8"
+    assert int.from_bytes(file.content[14:16]) == 300
+    # Neither another key nor the one of the seller brings the file.
+    assert shop.post("/api/v1/orders/file", json=seller).status_code == 404
 
 
 def test_order_refuses_what_cannot_be_drawn(shop):

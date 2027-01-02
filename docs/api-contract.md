@@ -31,10 +31,16 @@ Todos os recursos pessoais exigem Authorization: Bearer ACCESS_TOKEN.
 | /encounters/visitor | POST carta real para quem não tem conta (público, nada é gravado) |
 | /encounters/{card_id} | PUT words, o que a pessoa escreveu sobre a carta (até 280) |
 | /encounters/portrait | POST (202) retrato depois de todos os arcanos maiores |
+| /sky/preview | POST (público) a receita do quadro; devolve a prévia (WebP) com marca d'água |
 | /orders/offer | GET (público) available, price_cents e hours da venda do quadro do céu |
 | /orders | POST (público) email e recipe; devolve o pedido, o Pix e `key` |
 | /orders/open, /orders/paid | POST id e key de quem comprou: consulta e aviso de pagamento |
+| /orders/file | POST id e key de quem comprou: o arquivo limpo (JPEG), só depois da liberação |
 | /orders/review, /orders/release | POST id e a chave de quem vende: consulta e liberação |
+
+A prévia tem no máximo PREVIEW_MAX_SIDE (até 1200) pixels no maior lado e a marca d'água nos pixels; a
+receita não é guardada. Com a prensa ocupada ou fora do ar, as duas rotas de imagem respondem 503
+`press_unavailable`.
 
 Pedidos não exigem conta. Sem PIX_KEY, PIX_NAME, PIX_CITY, ORDER_PRICE_CENTS, SELLER_EMAIL e e-mail
 configurado, `available` é falso e o POST responde 503 `sales_closed`. Estados: waiting, checking

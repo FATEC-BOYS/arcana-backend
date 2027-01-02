@@ -25,6 +25,15 @@ jobs:
           python-version: "3.12"
       - run: pip install -r requirements.lock
       - run: pip install --no-deps -e .
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: press/package-lock.json
+      - run: npm ci
+        working-directory: press
+      - run: npm run typecheck && npm test
+        working-directory: press
       - run: python -m ruff check .
       - run: python -m pytest -q
       - run: python -m scripts.bootstrap
