@@ -12,9 +12,12 @@ Todos os recursos pessoais exigem Authorization: Bearer ACCESS_TOKEN.
 | /auth/refresh | POST refresh_token |
 | /auth/logout | POST revoga todas as sessões; com `{"everywhere": false}`, só a deste aparelho |
 | /auth/forgot-password | POST email; SMTP necessário |
-| /auth/reset-password | POST token/password, revoga sessões |
+| /auth/reset-password | POST token/password, revoga sessões e confirma o e-mail |
+| /auth/delete-account | POST (204, conta) password; apaga a conta e o que é dela, 403 `wrong_password`. Os pedidos ficam |
+| /auth/email-link | POST (202, conta) manda o link que confirma o e-mail |
+| /auth/confirm-email | POST (204, conta) token; 403 `other_account` se o link é de outra conta |
 | /me/usage | GET cotas e próximo reset UTC |
-| /me | GET, PATCH name, DELETE conta |
+| /me | GET, PATCH name |
 | /astrology/charts | POST nascimento, GET histórico |
 | /astrology/charts/{id} | GET mapa do proprietário, DELETE se não vinculado |
 | /astrology/charts/{id}/svg | GET imagem SVG (horário conhecido) |
@@ -36,6 +39,9 @@ Todos os recursos pessoais exigem Authorization: Bearer ACCESS_TOKEN.
 | /orders | POST (público) email e recipe; devolve o pedido, o Pix e `key` |
 | /orders/open, /orders/paid | POST id e key de quem comprou: consulta e aviso de pagamento |
 | /orders/file | POST id e key de quem comprou e `file` (a4-pdf, a4-png, a3-pdf, a3-png ou story): o arquivo limpo, só depois da liberação |
+| /orders/renew | POST (202) o id e a key vencida: manda um link novo para o e-mail do pedido |
+| /orders/mine | GET (conta) email_confirmed e os pedidos feitos com o e-mail da conta |
+| /orders/mine/{id}, .../paid, .../file | GET, POST, POST (conta) o mesmo de open, paid e file, sem key |
 | /orders/review, /orders/release | POST id e a chave de quem vende: consulta e liberação |
 | /orders/approve, /orders/refund | POST id e a chave de quem vende: aprova um pedido em held; registra a devolução |
 
@@ -48,6 +54,9 @@ configurado, `available` é falso e o POST responde 503 `sales_closed`. Estados:
 (a pessoa avisou que pagou, sem efeito na entrega), released (quem vende conferiu o extrato) e refunded
 (o valor foi devolvido no banco; /orders/file volta a responder 409). Um e-mail com pedido em refunded
 abre o próximo em held: o Pix só aparece depois de /orders/approve.
+Na liberação o link de quem comprou passa a valer por ORDER_LINK_DAYS (`link_expires`); depois as rotas
+com key respondem 410 `order_link_expired`, e /orders/renew troca a key. A chave de quem vende não vence.
+Na conta, os pedidos só aparecem com o e-mail confirmado (403 `email_not_confirmed`), e não vencem.
 As duas chaves são diferentes e só circulam por e-mail e no fragmento do link.
 
 A carta sem nome: uma carta por noite, sem repetir. `timezone` (IANA) é obrigatório; a noite vira em

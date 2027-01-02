@@ -402,6 +402,110 @@
         }
       }
     },
+    "/api/v1/auth/delete-account": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Delete Account",
+        "description": "LGPD: the person may erase the account and everything that hangs from it.\n\nThe password is asked again so that a borrowed session cannot erase a life.\nRows that belong to the user cascade from users.id; orders keep no account,\nso they are not touched here and follow the order retention of their own.",
+        "operationId": "delete_account_api_v1_auth_delete_account_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeleteAccount"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/auth/email-link": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Email Link",
+        "operationId": "email_link_api_v1_auth_email_link_post",
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/auth/confirm-email": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Confirm Email",
+        "description": "The link alone is not enough: an account opened by someone else with this e-mail\nwould be confirmed by the one who receives the message.",
+        "operationId": "confirm_email_api_v1_auth_confirm_email_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Confirm"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
     "/api/v1/me": {
       "get": {
         "tags": [
@@ -419,23 +523,6 @@
                 }
               }
             }
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ]
-      },
-      "delete": {
-        "tags": [
-          "users"
-        ],
-        "summary": "Delete Account",
-        "operationId": "delete_account_api_v1_me_delete",
-        "responses": {
-          "204": {
-            "description": "Successful Response"
           }
         },
         "security": [
@@ -1905,6 +1992,220 @@
         }
       }
     },
+    "/api/v1/orders/renew": {
+      "post": {
+        "tags": [
+          "orders"
+        ],
+        "summary": "Renew",
+        "operationId": "renew_api_v1_orders_renew_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Ticket"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orders/mine": {
+      "get": {
+        "tags": [
+          "orders"
+        ],
+        "summary": "Mine",
+        "operationId": "mine_api_v1_orders_mine_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OwnOrdersOut"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/orders/mine/{order_id}": {
+      "get": {
+        "tags": [
+          "orders"
+        ],
+        "summary": "Own",
+        "operationId": "own_api_v1_orders_mine__order_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "order_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Order Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orders/mine/{order_id}/paid": {
+      "post": {
+        "tags": [
+          "orders"
+        ],
+        "summary": "Own Paid",
+        "operationId": "own_paid_api_v1_orders_mine__order_id__paid_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "order_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Order Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orders/mine/{order_id}/file": {
+      "post": {
+        "tags": [
+          "orders"
+        ],
+        "summary": "Own Print",
+        "operationId": "own_print_api_v1_orders_mine__order_id__file_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "order_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Order Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Wanted"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/pdf": {},
+              "image/png": {},
+              "image/jpeg": {}
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/orders/review": {
       "post": {
         "tags": [
@@ -2242,6 +2543,21 @@
         ],
         "title": "CardOut"
       },
+      "Confirm": {
+        "properties": {
+          "token": {
+            "type": "string",
+            "maxLength": 256,
+            "minLength": 20,
+            "title": "Token"
+          }
+        },
+        "type": "object",
+        "required": [
+          "token"
+        ],
+        "title": "Confirm"
+      },
       "CreateReading": {
         "properties": {
           "kind": {
@@ -2338,6 +2654,17 @@
               }
             ]
           },
+          "link_expires": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Link Expires"
+          },
           "key": {
             "type": "string",
             "title": "Key"
@@ -2353,9 +2680,25 @@
           "recipe",
           "status",
           "pix",
+          "link_expires",
           "key"
         ],
         "title": "CreatedOut"
+      },
+      "DeleteAccount": {
+        "properties": {
+          "password": {
+            "type": "string",
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Password"
+          }
+        },
+        "type": "object",
+        "required": [
+          "password"
+        ],
+        "title": "DeleteAccount"
       },
       "EncounterOut": {
         "properties": {
@@ -2436,6 +2779,17 @@
       },
       "FileTicket": {
         "properties": {
+          "file": {
+            "type": "string",
+            "enum": [
+              "a4-pdf",
+              "a4-png",
+              "a3-pdf",
+              "a3-png",
+              "story"
+            ],
+            "title": "File"
+          },
           "id": {
             "type": "string",
             "maxLength": 36,
@@ -2447,24 +2801,13 @@
             "maxLength": 64,
             "minLength": 20,
             "title": "Key"
-          },
-          "file": {
-            "type": "string",
-            "enum": [
-              "a4-pdf",
-              "a4-png",
-              "a3-pdf",
-              "a3-png",
-              "story"
-            ],
-            "title": "File"
           }
         },
         "type": "object",
         "required": [
+          "file",
           "id",
-          "key",
-          "file"
+          "key"
         ],
         "title": "FileTicket"
       },
@@ -2793,6 +3136,17 @@
                 "type": "null"
               }
             ]
+          },
+          "link_expires": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Link Expires"
           }
         },
         "type": "object",
@@ -2804,9 +3158,71 @@
           "email",
           "recipe",
           "status",
-          "pix"
+          "pix",
+          "link_expires"
         ],
         "title": "OrderOut"
+      },
+      "OwnOrderOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "number": {
+            "type": "integer",
+            "title": "Number"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "held",
+              "waiting",
+              "checking",
+              "released",
+              "refunded"
+            ],
+            "title": "Status"
+          },
+          "recipe": {
+            "$ref": "#/components/schemas/Recipe"
+          },
+          "created_at": {
+            "type": "integer",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "number",
+          "status",
+          "recipe",
+          "created_at"
+        ],
+        "title": "OwnOrderOut"
+      },
+      "OwnOrdersOut": {
+        "properties": {
+          "email_confirmed": {
+            "type": "boolean",
+            "title": "Email Confirmed"
+          },
+          "orders": {
+            "items": {
+              "$ref": "#/components/schemas/OwnOrderOut"
+            },
+            "type": "array",
+            "title": "Orders"
+          }
+        },
+        "type": "object",
+        "required": [
+          "email_confirmed",
+          "orders"
+        ],
+        "title": "OwnOrdersOut",
+        "description": "Without the confirmation the list is empty, even when there are orders."
       },
       "PixOut": {
         "properties": {
@@ -3353,6 +3769,26 @@
           "next_night_at"
         ],
         "title": "VisitorCardOut"
+      },
+      "Wanted": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "enum": [
+              "a4-pdf",
+              "a4-png",
+              "a3-pdf",
+              "a3-png",
+              "story"
+            ],
+            "title": "File"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "title": "Wanted"
       },
       "Words": {
         "properties": {

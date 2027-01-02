@@ -1,5 +1,4 @@
 from datetime import UTC, datetime
-from secrets import token_urlsafe
 from uuid import uuid4
 
 from pgvector.sqlalchemy import Vector
@@ -29,16 +28,14 @@ def now():
     return int(datetime.now(UTC).timestamp())
 
 
-def secret_key():
-    return token_urlsafe(32)
-
-
 class User(Base):
     __tablename__ = "users"
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=uid)
     email: Mapped[str] = mapped_column(String(254), unique=True)
     name: Mapped[str] = mapped_column(String(80))
     password_hash: Mapped[str] = mapped_column(Text)
+    # Until then nothing that belongs to the e-mail, such as an order, is shown.
+    email_confirmed_at: Mapped[int | None]
     created_at: Mapped[int] = mapped_column(default=now)
 
 
@@ -53,10 +50,13 @@ class AuthSession(Base):
 
 
 class ResetToken(Base):
+    """A link sent by mail: to change the password, or to confirm the e-mail."""
+
     __tablename__ = "reset_tokens"
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=uid)
     user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
     token_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    purpose: Mapped[str] = mapped_column(String(10), default="password")
     expires: Mapped[int]
 
 
@@ -84,7 +84,11 @@ class Order(Base):
     # Only the hash of each key is kept: a leaked database must not open any order.
     key_hash: Mapped[str] = mapped_column(String(64))
     release_key_hash: Mapped[str] = mapped_column(String(64))
-    email: Mapped[str] = mapped_column(String(254))
+    # Each new link of the buyer is another turn of the same order.
+    link_turn: Mapped[int] = mapped_column(default=1)
+    # Counted from the release: an order that waits for the payment keeps its link.
+    link_expires: Mapped[int | None]
+    email: Mapped[str] = mapped_column(String(254), index=True)
     recipe: Mapped[dict] = mapped_column(JSON)
     price_cents: Mapped[int]
     status: Mapped[str] = mapped_column(String(20), default="waiting")

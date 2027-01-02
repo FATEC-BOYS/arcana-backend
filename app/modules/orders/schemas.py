@@ -16,8 +16,12 @@ class Ticket(BaseModel):
     key: str = Field(min_length=20, max_length=64)
 
 
-class FileTicket(Ticket):
+class Wanted(BaseModel):
     file: Literal["a4-pdf", "a4-png", "a3-pdf", "a3-png", "story"]
+
+
+class FileTicket(Ticket, Wanted):
+    pass
 
 
 class OfferOut(BaseModel):
@@ -44,10 +48,27 @@ class OrderOut(BaseModel):
     recipe: Recipe
     status: Status
     pix: PixOut | None
+    # None while the link has no end, before the release.
+    link_expires: int | None
 
 
 class CreatedOut(OrderOut):
     key: str
+
+
+class OwnOrderOut(BaseModel):
+    id: str
+    number: int
+    status: Status
+    recipe: Recipe
+    created_at: int
+
+
+class OwnOrdersOut(BaseModel):
+    """Without the confirmation the list is empty, even when there are orders."""
+
+    email_confirmed: bool
+    orders: list[OwnOrderOut]
 
 
 class ReviewOut(BaseModel):

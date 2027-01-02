@@ -56,6 +56,10 @@ class Reset(BaseModel):
     password: str = Field(min_length=10, max_length=128)
 
 
+class Confirm(BaseModel):
+    token: str = Field(min_length=20, max_length=256)
+
+
 class UserOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     id: str
@@ -122,45 +126,63 @@ def logout(
     return Response(status_code=204)
 
 
+def send_link(
+    db: Session, user: User, purpose: str, path: str, subject: str, text: str, life: int
+) -> None:
+    """Only the last link of each purpose works."""
+    token = secrets.token_urlsafe(48)
+    db.execute(
+        delete(ResetToken).where(ResetToken.user_id == user.id, ResetToken.purpose == purpose)
+    )
+    db.execute(delete(Mail).where(Mail.user_id == user.id, Mail.subject == subject))
+    db.add(ResetToken(
+        user_id=user.id, token_hash=digest(token), purpose=purpose, expires=now() + life
+    ))
+    # Fragment keeps the token out of server access logs. The frontend must consume it.
+    link = f"{get_settings().public_frontend_url.rstrip('/')}/{path}#token={token}"
+    db.add(Mail(
+        user_id=user.id, recipient=user.email, subject=subject, expires=now() + life,
+        body=text + link,
+    ))
+    db.commit()
+
+
+def find_link(db: Session, token: str, purpose: str) -> ResetToken:
+    row = db.scalar(
+        select(ResetToken)
+        .where(
+            ResetToken.token_hash == digest(token), ResetToken.purpose == purpose,
+            ResetToken.expires > now(),
+        )
+        .with_for_update()
+    )
+    if not row:
+        raise HTTPException(400, "Invalid or expired token")
+    return row
+
+
 @router.post("/forgot-password", status_code=202)
 def forgot(body: Forgot, db: Session = Depends(get_session)):
     verify_captcha(body.captcha_token, "forgot")
     auth_account_limit(db, "forgot", str(body.email))
-    settings = get_settings()
-    if not settings.password_recovery_configured:
+    if not get_settings().password_recovery_configured:
         raise HTTPException(503, "Password recovery email is not configured")
     user = db.scalar(select(User).where(User.email == str(body.email).lower()))
     if user:
-        token = secrets.token_urlsafe(48)
-        db.execute(delete(Mail).where(Mail.user_id == user.id))
-        db.execute(delete(ResetToken).where(ResetToken.user_id == user.id))
-        db.add(ResetToken(user_id=user.id, token_hash=digest(token), expires=now() + 1800))
-        # Fragment keeps the token out of server access logs. The frontend must consume it.
-        link = settings.public_frontend_url.rstrip("/") + "/redefinir-senha#token=" + token
-        db.add(
-            Mail(
-                user_id=user.id,
-                recipient=user.email,
-                subject="Redefinir senha — Arcana",
-                expires=now() + 1800,
-                body="Redefina sua senha Arcana (válido por 30 minutos): " + link,
-            )
+        send_link(
+            db, user, "password", "redefinir-senha", "Redefinir senha — Arcana",
+            "Redefina sua senha Arcana (válido por 30 minutos): ", 1800,
         )
-        db.commit()
     return {"detail": "If the account exists, recovery instructions will be sent"}
 
 
 @router.post("/reset-password", status_code=204)
 def reset(body: Reset, db: Session = Depends(get_session)):
-    row = db.scalar(
-        select(ResetToken)
-        .where(ResetToken.token_hash == digest(body.token), ResetToken.expires > now())
-        .with_for_update()
-    )
-    if not row:
-        raise HTTPException(400, "Invalid or expired token")
+    row = find_link(db, body.token, "password")
     user = db.get(User, row.user_id)
     user.password_hash = passwords.hash(body.password)
+    # The link came by mail, and every older session ends right below.
+    user.email_confirmed_at = user.email_confirmed_at or now()
     db.execute(delete(AuthSession).where(AuthSession.user_id == user.id))
     db.execute(delete(ResetToken).where(ResetToken.user_id == user.id))
     db.execute(delete(Mail).where(Mail.user_id == user.id))
@@ -186,7 +208,37 @@ def delete_account(
     """
     auth_account_limit(db, "delete-account", user.email)
     if not passwords.verify(body.password, user.password_hash):
-        raise HTTPException(401, "Invalid credentials")
+        # Not 401, which tells the page that the session ended.
+        raise HTTPException(403, "wrong_password")
     db.execute(delete(User).where(User.id == user.id))
+    db.commit()
+    return Response(status_code=204)
+
+
+@router.post("/email-link", status_code=202)
+def email_link(user: User = Depends(require_user), db: Session = Depends(get_session)):
+    auth_account_limit(db, "email-link", user.email)
+    if not get_settings().mail_configured:
+        raise HTTPException(503, "Mail is not configured")
+    if user.email_confirmed_at is None:
+        send_link(
+            db, user, "email", "app/compras", "Confirme seu e-mail — Arcana",
+            "Confirme que este e-mail é seu para ver suas compras na conta do Arcana "
+            "(válido por 24 horas). Se não foi você que pediu, ignore esta mensagem: ", 86400,
+        )
+    return {"detail": "Sent"}
+
+
+@router.post("/confirm-email", status_code=204)
+def confirm_email(
+    body: Confirm, user: User = Depends(require_user), db: Session = Depends(get_session)
+):
+    """The link alone is not enough: an account opened by someone else with this e-mail
+    would be confirmed by the one who receives the message."""
+    row = find_link(db, body.token, "email")
+    if row.user_id != user.id:
+        raise HTTPException(403, "other_account")
+    user.email_confirmed_at = now()
+    db.delete(row)
     db.commit()
     return Response(status_code=204)

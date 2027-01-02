@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, Response
+from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -28,13 +28,6 @@ def update(
     user.name = body.name.strip()
     db.commit()
     return user
-
-
-@router.delete("", status_code=204)
-def delete_account(user: User = Depends(require_user), db: Session = Depends(get_session)):
-    db.delete(user)
-    db.commit()
-    return Response(status_code=204)
 
 
 @router.get("/usage")
