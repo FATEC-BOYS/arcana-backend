@@ -30,10 +30,14 @@ versão. Citações históricas continuam armazenadas com seu texto na interpret
 AuthSession, ResetToken, Mail e RateBucket completam as entidades de infraestrutura.
 Tally (daily_tallies) guarda quantas vezes algo aconteceu em cada dia de REPORT_TIMEZONE, sem conta,
 e-mail, IP nem texto, e por isso não é apagado com a conta. Nomes: `visit`; `new:user`, `new:order`,
-`new:encounter`; `use:reading`, `use:chart`, `use:message` (com as novas tentativas); `preview:sky`;
+`new:encounter`; `use:reading`, `use:chart`, `use:message` (com as novas tentativas); `preview:sky` e `preview:natal`;
 `file:<arquivo>`; `limit:<limite>` a cada recusa 429; `press:busy` e `press:failed`; `mail:sent`,
 `mail:failed` (cada tentativa) e `mail:expired`; `ai:calls|input|output|embedding:<modelo>` e
 `ai:error:<código>`. O passado que ainda existia no banco foi contado na migração 0010.
+SecondFactor é o celular de quem administra. O segredo do TOTP é derivado de RATE_LIMIT_SECRET e nunca é
+gravado; os códigos de reserva ficam só como HMAC. `auth_sessions.admin_until` diz até quando aquela sessão
+vê a administração. AdminEntry registra entradas, recusas e o que foi visto, e fica quando a conta é apagada.
+`care:guard_<categoria>` e `care:error:<código>` contam o cuidado com perguntas de quem não tem conta.
 Order é a venda de um quadro do céu, sem vínculo com conta: e-mail, receita do quadro, preço da hora
 da compra e duas chaves. Pedidos em held e waiting são apagados depois de ORDER_ABANDONED_DAYS;
 os devolvidos ficam, para reconhecer o e-mail em um próximo pedido.

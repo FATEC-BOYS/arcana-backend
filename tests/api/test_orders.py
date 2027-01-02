@@ -12,6 +12,7 @@ from app.db.session import get_engine
 from app.jobs.mail_worker import process_one
 from app.modules.orders.pix import crc16, pix_code
 from app.modules.orders.service import forget_abandoned
+from tests.api.test_sky import NATAL
 
 RECIPE = {
     "model": "watch", "palette": "wine", "date": "2019-07-13", "time": "20:30", "second": False,
@@ -314,3 +315,13 @@ def test_a_changed_secret_still_sends_links_that_open(shop, monkeypatch):
     fresh = ticket(next(m[2] for m in mails() if m[1].startswith("Seu céu chegou")))
     assert fresh["key"] != order["key"]
     assert shop.post("/api/v1/orders/open", json=fresh).json()["status"] == "released"
+
+
+def test_natal_chart_is_sold_like_the_sky(shop):
+    buyer, _ = released(shop, {**ORDER, "recipe": NATAL})
+    assert [subject for to, subject, _ in mails() if to == "marina@example.com"][0].startswith(
+        "Seu mapa natal"
+    )
+    assert shop.post("/api/v1/orders/open", json=buyer).json()["recipe"] == NATAL
+    file = shop.post("/api/v1/orders/file", json={**buyer, "file": "story"})
+    assert file.status_code == 200 and file.content.startswith(b"\xff\xd8")

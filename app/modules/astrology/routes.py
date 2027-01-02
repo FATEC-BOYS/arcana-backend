@@ -59,33 +59,6 @@ def chart(chart_id: str, user: User = Depends(require_user), db: Session = Depen
     }
 
 
-@router.get(
-    "/charts/{chart_id}/svg",
-    response_class=Response,
-    responses={200: {"content": {"image/svg+xml": {}}}},
-)
-def chart_svg(
-    chart_id: str, user: User = Depends(require_user), db: Session = Depends(get_session)
-):
-    row = db.scalar(
-        select(BirthChart).where(BirthChart.id == chart_id, BirthChart.user_id == user.id)
-    )
-    if not row:
-        raise HTTPException(404, "Chart not found")
-    if not row.data.get("svg"):
-        raise HTTPException(
-            409, "SVG unavailable for this chart; create a chart with a known birth time"
-        )
-    return Response(
-        row.data["svg"],
-        media_type="image/svg+xml",
-        headers={
-            "Content-Disposition": 'inline; filename="arcana-natal.svg"',
-            "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; sandbox",
-        },
-    )
-
-
 @router.delete("/charts/{chart_id}", status_code=204)
 def delete_chart(
     chart_id: str, user: User = Depends(require_user), db: Session = Depends(get_session)

@@ -20,7 +20,6 @@ Todos os recursos pessoais exigem Authorization: Bearer ACCESS_TOKEN.
 | /me | GET, PATCH name |
 | /astrology/charts | POST nascimento, GET histórico |
 | /astrology/charts/{id} | GET mapa do proprietário, DELETE se não vinculado |
-| /astrology/charts/{id}/svg | GET imagem SVG (horário conhecido) |
 | /readings | POST (202), GET histórico |
 | /readings/{id} | GET snapshot/estado/resultado, DELETE |
 | /readings/{id}/retry | POST falha sem novo sorteio |
@@ -34,8 +33,13 @@ Todos os recursos pessoais exigem Authorization: Bearer ACCESS_TOKEN.
 | /encounters/visitor | POST carta real para quem não tem conta (público, nada é gravado) |
 | /encounters/{card_id} | PUT words, o que a pessoa escreveu sobre a carta (até 280) |
 | /encounters/portrait | POST (202) retrato depois de todos os arcanos maiores |
-| /sky/preview | POST (público) a receita do quadro; devolve a prévia (WebP) com marca d'água |
+| /sky/preview | POST (público) a receita do quadro do céu ou, com `model` natal, do mapa natal; devolve a prévia (WebP) com marca d'água |
 | /visits | POST (204, público) conta uma visita; o navegador chama uma vez por dia, sem dizer quem é |
+| /care | POST (público) `question`: devolve `code` com o mesmo `guard_*` de uma leitura não interpretada, ou null. A pergunta não é guardada. 503 `care_unavailable` sem IA |
+| /admin/access | GET (ADMIN_EMAIL; 404 para as outras contas, 403 `email_not_confirmed`) status `setup`, `code` ou `open` |
+| /admin/factor, .../confirm | POST com a senha devolve o convite do autenticador; com o primeiro código, liga o segundo fator e mostra uma vez os códigos de reserva |
+| /admin/enter, /admin/leave | POST código do aplicativo ou de reserva abre esta sessão por ADMIN_MINUTES; leave fecha |
+| /admin/orders | GET totais por estado e os 50 últimos pedidos; 403 `admin_closed` sem o segundo fator |
 | /orders/offer | GET (público) available, price_cents e hours da venda do quadro do céu |
 | /orders | POST (público) email e recipe; devolve o pedido, o Pix e `key` |
 | /orders/open, /orders/paid | POST id e key de quem comprou: consulta e aviso de pagamento |
@@ -86,4 +90,4 @@ Códigos `guard_*` indicam pergunta barrada pela proteção: o cliente mostra ac
 recusa e o retry responde 409.
 O limite total de tentativas inclui recuperação automática e tentativas manuais.
 Consulte docs/openapi.json para schemas exportados da versão atual; regenerar com
-`python -m scripts.openapi`. SVG indisponível (legado/horário desconhecido) retorna 409.
+`python -m scripts.openapi`.

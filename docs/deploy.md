@@ -26,7 +26,11 @@ serverless por requisição. Docker Compose fornece uma instalação de referên
 9. O quadro do céu é desenhado pela prensa (`press/`, Node 22.18+), já incluída na imagem Docker. Fora dela,
    rode `npm ci --omit=dev` em press/. PRESS_SLOTS limita os desenhos simultâneos: cada prévia usa cerca de
    180 MB por meio segundo, e o A3 em PNG, o maior arquivo, 300 MB por uns seis segundos.
-10. Agende `python -m scripts.maintenance --apply` diariamente, após conferir o dry run inicial.
+10. Para abrir a administração, configure ADMIN_EMAIL na API com o e-mail de uma conta que já o confirmou (em
+   Minhas compras). Na primeira entrada, em /app/administracao, a pessoa liga um aplicativo autenticador e guarda
+   os códigos de reserva. Se perder os dois, rode `python -m scripts.manage forget-phone EMAIL`. Trocar
+   RATE_LIMIT_SECRET também desfaz o segundo fator.
+11. Agende `python -m scripts.maintenance --apply` diariamente, após conferir o dry run inicial.
 
 Configure TLS no proxy, backups/restauração, orçamento no provedor e monitoramento de
 falhas/latência da API e fila. Não grave tokens, perguntas, diário ou respostas em logs.

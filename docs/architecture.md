@@ -5,7 +5,7 @@ Monólito modular com API, worker de geração e worker SMTP opcional em process
 
 ## Dados e cálculos
 
-18 tabelas: users, encounters, orders, auth_sessions, reset_tokens, mail_outbox, rate_buckets, readings,
+20 tabelas: users, encounters, orders, auth_sessions, second_factors, admin_entries, reset_tokens, mail_outbox, rate_buckets, readings,
 birth_charts, messages, journal_entries, jobs, reading_events, knowledge_documents, knowledge_chunks, generation_runs, usage_buckets, daily_tallies.
 Chaves estrangeiras em cascata removem o conteúdo pessoal ao excluir a conta.
 O acervo global é independente. Cálculos natais são snapshots, identificados por versão.
@@ -13,7 +13,7 @@ O acervo global é independente. Cálculos natais são snapshots, identificados 
 Data/hora local é convertida por zoneinfo para UTC antes de chamar Kerykeion (online=False).
 Sistema tropical, Placidus, latitude entre -66 e 66 graus, datas de 1900 até hoje.
 Horário desconhecido usa meio-dia local apenas para posições aproximadas: sem casas, ascendente,
-aspectos ou SVG. A incerteza acompanha o resultado e o contexto dos agentes. Não há retificação,
+nem aspectos. A incerteza acompanha o resultado e o contexto dos agentes. Não há retificação,
 geocodificação nem inferência do fuso por coordenada.
 O cliente deve fornecer coordenadas e fuso coerentes. fold resolve repetições de horário.
 Swiss Ephemeris é serializado por lock no processo devido a estado global. A distribuição

@@ -33,7 +33,6 @@ def capabilities():
         "tarot": True,
         "natal_astrology": True,
         "unknown_birth_time": True,
-        "chart_svg": True,
         "ai_configured": settings.ai_configured,
         "password_recovery_configured": settings.password_recovery_configured,
         "streaming": "sse",

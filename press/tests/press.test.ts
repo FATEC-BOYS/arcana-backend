@@ -3,12 +3,21 @@ import { test } from "node:test";
 import { createCanvas, loadImage } from "@napi-rs/canvas";
 import { firmament, phaseName } from "../src/firmament.ts";
 import { PALETTES, type Model } from "../src/frame.paint.ts";
+import { natalFacts, type Natal } from "../src/natal.paint.ts";
 import { press, type Recipe } from "../src/press.ts";
 
 const SAO_PAULO = { label: "São Paulo, SP", latitude: -23.55, longitude: -46.63 }, height = (up: number) => (Math.asin(up) * 180) / Math.PI;
 const near = (a: number, b: number, by: number) => assert.ok(Math.abs(a - b) < by, `${a} is not near ${b}`);
 const recipe: Recipe = { model: "watch", palette: "wine", date: "2019-07-13", time: "20:30", place: SAO_PAULO, title: "O céu do nosso sim", names: "Marina e Łukasz" };
+/** Three planets on the same degree, one of them at the very end of its sign. */
+const natal: Natal = {
+  bodies: [["sun", 81.5], ["moon", 120.5], ["venus", 119.99], ["mars", 120.5], ["pluto", 236]].map(([key, longitude]) => ({ key: key as string, longitude: longitude as number, retrograde: key === "pluto", drift: 0 })),
+  cusps: Array.from({ length: 12 }, (_, i) => (215 + i * 30) % 360), threads: [{ from: "moon", to: "venus", tense: false }, { from: "moon", to: "pluto", tense: true }],
+};
+const unknown: Natal = { bodies: natal.bodies.map((b) => ({ ...b, drift: b.key === "moon" ? 7 : 0.4 })), cusps: [], threads: [] };
 const moment = "2019-07-13T23:30:00Z";
+const ARTS = ["watch", "line", "atlas", "natal"] as const;
+const art = (model: Model | "natal", palette: string) => (model === "natal" ? { recipe: { ...recipe, palette }, natal } : { recipe: { ...recipe, model, palette }, moment });
 async function pixels(bytes: Buffer, width: number) {
   const image = await loadImage(bytes), c = createCanvas(width, Math.round((width * image.height) / image.width)).getContext("2d");
   c.drawImage(image, 0, 0, c.canvas.width, c.canvas.height);
@@ -34,8 +43,8 @@ test("puts the sky where astronomy says it was", () => {
 });
 test("marks every part of every preview and never the file that was paid", async () => {
   const COLUMNS = 3, ROWS = 4, width = 848, tall = 1200;
-  for (const model of ["watch", "line", "atlas"] as Model[]) for (const palette of Object.keys(PALETTES)) {
-    const job = { recipe: { ...recipe, model, palette }, moment };
+  for (const model of ARTS) for (const palette of Object.keys(PALETTES)) {
+    const job = art(model, palette);
     const [seen, clean] = await Promise.all([press({ ...job, kind: "preview", width, height: tall }), press({ ...job, kind: "print", width, height: tall, dpi: 300, format: "png" })]);
     const a = await pixels(seen, width), b = await pixels(clean, width);
     assert.deepEqual([a.image.width, a.image.height], [width, tall]);
@@ -48,12 +57,18 @@ test("marks every part of every preview and never the file that was paid", async
   }
 });
 test("keeps blue out of the art", async () => {
-  for (const model of ["watch", "line", "atlas"] as Model[]) for (const palette of Object.keys(PALETTES)) {
-    const { data } = await pixels(await press({ recipe: { ...recipe, model, palette }, moment, kind: "print", width: 600, height: 1067, dpi: 300, format: "png" }), 600);
+  for (const model of ARTS) for (const palette of Object.keys(PALETTES)) {
+    const { data } = await pixels(await press({ ...art(model, palette), kind: "print", width: 600, height: 1067, dpi: 300, format: "png" }), 600);
     let blue = 0;
     for (let i = 0; i < data.length; i += 4) if (data[i + 2] > data[i] + 12) blue++;
     assert.ok(blue < data.length / 4 / 1000, `${model} in ${palette}: ${blue}`);
   }
+});
+test("writes the signs of a birth only as far as they are known", async () => {
+  assert.deepEqual(natalFacts(natal), [["Sol", "Gêmeos"], ["Ascendente", "Escorpião"], ["Lua", "Leão"]]);
+  // Without the hour there is no ascendant to tell, nor a planet that changed of sign on that day.
+  assert.deepEqual(natalFacts(unknown), [["Sol", "Gêmeos"], ["Marte", "Leão"]]);
+  assert.ok((await press({ recipe: { ...recipe, time: null }, natal: unknown, kind: "preview", width: 424, height: 600 })).length);
 });
 test("tells the print shop the size of the file", async () => {
   const A4 = { kind: "print", width: 2480, height: 3508, dpi: 300 } as const;
