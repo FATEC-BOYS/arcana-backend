@@ -1,7 +1,7 @@
 """Who runs the house enters with the account, and then with a code from the phone."""
 
 from fastapi import Depends, HTTPException
-from sqlalchemy import func, select
+from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
@@ -140,6 +140,23 @@ def enter(db: Session, user: User, session: AuthSession, code: str) -> None:
 def leave(db: Session, session: AuthSession) -> None:
     session.admin_until = None
     db.commit()
+
+
+def forget_phone(db: Session, email: str) -> bool:
+    """Only from the server. The row stays, so that the next phone never gets the secret of this one."""
+    user = db.scalar(select(User).where(User.email == email.strip().lower()))
+    factor = _factor(db, user) if user else None
+    if factor is None:
+        return False
+    factor.confirmed_at = None
+    factor.recovery = []
+    # Whoever is inside with the lost phone leaves now.
+    db.execute(
+        update(AuthSession).where(AuthSession.user_id == user.id).values(admin_until=None)
+    )
+    record(db, user, "phone_forgotten")
+    db.commit()
+    return True
 
 
 def orders_view(db: Session, user: User) -> dict:

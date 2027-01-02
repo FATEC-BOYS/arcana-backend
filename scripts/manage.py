@@ -3,12 +3,13 @@
 import argparse
 from pathlib import Path
 
-from sqlalchemy import delete, select
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.ai.providers.openai_provider import OpenAIProvider
-from app.db.models import Chunk, KnowledgeDocument, SecondFactor, User
+from app.db.models import Chunk, KnowledgeDocument
 from app.db.session import get_engine
+from app.modules.admin.service import forget_phone
 from app.rag.ingestion.service import DocumentInput, ingest
 from app.rag.seed import seed_knowledge
 
@@ -32,10 +33,7 @@ def main():
         elif args.action == "forget-phone":
             if not args.file:
                 parser.error("forget-phone requires the e-mail of the account")
-            owner = select(User.id).where(User.email == args.file.strip().lower())
-            gone = db.execute(delete(SecondFactor).where(SecondFactor.user_id.in_(owner)))
-            db.commit()
-            print("Phones forgotten:", gone.rowcount)
+            print("Phone forgotten" if forget_phone(db, args.file) else "No phone in this account")
         else:
             provider = OpenAIProvider()
             rows = list(

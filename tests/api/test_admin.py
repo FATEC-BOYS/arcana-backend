@@ -7,6 +7,7 @@ from app.db import models
 from app.db.models import AdminEntry, AuthSession, Mail, SecondFactor, User, now
 from app.db.session import get_engine
 from app.modules.admin import factor as factors
+from app.modules.admin.service import forget_phone
 
 PASSWORD = "a-long-test-password"
 
@@ -146,3 +147,23 @@ def test_guessing_stops(client, owner, clock, monkeypatch):
     assert tried[-1] == 429
     # Not even the right code opens it while the limit lasts.
     assert post(client, owner, "enter", code=code()).status_code == 429
+
+
+def test_a_forgotten_phone_never_opens_again(client, owner, clock):
+    kept = tie_phone(client, owner)[0]
+    with Session(get_engine()) as db:
+        lost = db.scalar(select(SecondFactor))
+        assert not forget_phone(db, "other@example.com")
+        assert forget_phone(db, " A@example.com ")
+        db.refresh(lost)
+        db.expunge(lost)
+    # Whoever was inside is out.
+    assert client.get("/api/v1/admin/orders", headers=owner).json()["detail"] == "admin_closed"
+    assert access(client, owner).json()["status"] == "setup"
+    assert post(client, owner, "enter", code=kept).status_code == 409
+    clock["steps"] = 3
+    assert post(client, owner, "factor", password=PASSWORD).status_code == 200
+    step = factors.now() // 30
+    assert factors.code_at(lost, step) != code()
+    assert post(client, owner, "factor/confirm", code=factors.code_at(lost, step)).status_code == 403
+    assert post(client, owner, "factor/confirm", code=code()).status_code == 200
