@@ -3,15 +3,19 @@
 import sqlalchemy as sa
 from alembic import op
 
+from app.core.config import get_settings
+
 revision = "0010_daily_tallies"
 down_revision = "0009_order_access"
 branch_labels = None
 depends_on = None
 
-DAY = "to_char(to_timestamp({}) AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM-DD')"
+DAY = "to_char(to_timestamp(created_at) AT TIME ZONE '{}', 'YYYY-MM-DD')"
 
 
 def upgrade():
+    # The same day that the new numbers use. The settings only accept the name of a real zone.
+    day = DAY.format(get_settings().report_timezone)
     op.create_table(
         "daily_tallies",
         sa.Column("day", sa.String(10), primary_key=True),
@@ -23,7 +27,7 @@ def upgrade():
         ("new:user", "users"), ("new:order", "orders"), ("new:encounter", "encounters"),
     ):
         op.execute(
-            f"INSERT INTO daily_tallies SELECT {DAY.format('created_at')}, '{name}', count(*) "
+            f"INSERT INTO daily_tallies SELECT {day}, '{name}', count(*) "
             f"FROM {table} GROUP BY 1"
         )
     op.execute(
@@ -36,12 +40,12 @@ def upgrade():
         ("embedding", "embedding_model", "embedding_tokens"),
     ):
         op.execute(
-            f"INSERT INTO daily_tallies SELECT {DAY.format('created_at')}, "
+            f"INSERT INTO daily_tallies SELECT {day}, "
             f"'ai:{name}:' || {model}, sum({column}) FROM generation_runs "
             f"WHERE {model} IS NOT NULL GROUP BY 1, 2 HAVING sum({column}) > 0"
         )
     op.execute(
-        f"INSERT INTO daily_tallies SELECT {DAY.format('created_at')}, "
+        f"INSERT INTO daily_tallies SELECT {day}, "
         "'ai:error:' || error_code, count(*) FROM generation_runs "
         "WHERE error_code IS NOT NULL GROUP BY 1, 2"
     )
